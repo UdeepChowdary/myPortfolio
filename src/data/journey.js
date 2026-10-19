@@ -7,8 +7,8 @@ export const journeyData = [
         subtitle: "B.Tech in CSE (AI & Future Technologies)",
         type: "education",
         icon: "GraduationCap",
-        description: "Began academic training in computer science, focusing extensively on theoretical foundations and cutting-edge software paradigms. Maintaining a CGPA of 9.15/10.",
-        highlights: ["CGPA: 9.15 / 10", "Relevant Coursework: Algorithms, DBMS, OOP, Computer Networks"],
+        description: "Began academic training in computer science, focusing extensively on theoretical foundations and cutting-edge software paradigms. Maintaining a CGPA of 9.07/10.",
+        highlights: ["CGPA: 9.07 / 10", "Relevant Coursework: Algorithms, DBMS, OOP, Computer Networks"],
         skills: ["C", "C++", "Python", "Data Structures", "Algorithms"]
     },
     {
@@ -46,6 +46,18 @@ export const journeyData = [
         description: "Selected as an Open Source Contributor for GSSoC 2026. Contributed code to production-grade repositories and collaborated with open-source developer communities throughout the summer.",
         highlights: ["Selected Open Source Contributor", "Contributed to real-world open-source codebases"],
         skills: ["Git", "GitHub", "Open Source", "JavaScript", "Python"]
+    },
+    {
+        id: 7,
+        year: "2026",
+        dateRange: "Jul 2026 – Aug 2026",
+        title: "Google Cloud & APSCHE",
+        subtitle: "Generative AI Virtual Intern",
+        type: "experience",
+        icon: "Briefcase",
+        description: "Built a hybrid BiLSTM/BERT emotion-classification pipeline paired with the Gemini API to detect learner affect and generate personalized, emotion-aware learning recommendations via an interactive Streamlit interface.",
+        highlights: ["Google Cloud & SmartBridge / APSCHE Internship", "Hybrid BiLSTM/BERT & Gemini API Emotion Classifier"],
+        skills: ["Python", "Gemini API", "Streamlit", "BiLSTM", "BERT", "NLP"]
     },
     {
         id: 5,

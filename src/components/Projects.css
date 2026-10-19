@@ -3,7 +3,7 @@
    ═══════════════════════════════════════════════ */
 
 .projects-section {
-    background-color: var(--bg);
+    background-color: transparent; /* Transparent for Neural X-Ray background */
     position: relative;
     /* Create the scroll runway for the last card, but pull the next section up to cover it and avoid empty space */
     padding-bottom: 0;
@@ -17,8 +17,8 @@
     z-index: 20;
     background-color: var(--bg);
     border-bottom: 1px solid var(--border);
-    /* Subtle shadow to separate from cards sliding underneath */
     box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+    will-change: opacity, transform;
 }
 
 [data-theme="light"] .projects-header {
@@ -89,7 +89,7 @@
     position: sticky;
     height: 75vh;
     min-height: 500px;
-    /* Create the scrollable track distance between cards */
+    /* Create the scrollable track distance between cards so each card including the last stacks */
     margin-bottom: 70vh; 
 }
 
@@ -189,7 +189,7 @@
     margin-top: 1rem;
 }
 
-/* Image column */
+/* Image column — Thumbnails completely visible without cropping */
 .pc-right {
     display: flex;
     flex-direction: column;
@@ -200,17 +200,20 @@
 
 .pc-img-frame {
     width: 100%;
-    aspect-ratio: 16 / 10;
+    aspect-ratio: 16 / 9;
     border: 1px solid var(--border);
     overflow: hidden;
     background: var(--surface);
     position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
 .pc-img {
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    object-fit: contain;
     display: block;
 }
 
@@ -246,6 +249,8 @@
         position: static;
         border-bottom: none;
         box-shadow: none;
+        opacity: 1 !important;
+        transform: none !important;
     }
     
     .projects-header-inner {

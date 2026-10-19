@@ -8,12 +8,14 @@ const DISCIPLINES = [
         number: '01',
         category: 'AI & INTELLIGENT SYSTEMS',
         headline: 'Computer Vision, RAG & Predictive Models',
-        proof: 'Validated in Derm.AI (2nd Runner-Up) & Emotion Support Engine',
+        proof: 'Validated in DevPilot AI, Derm.AI (2nd Runner-Up) & Emotion Support Engine',
         skills: [
             { name: 'Gemini API', role: 'Multimodal Agents & Vision', highlight: true },
+            { name: 'Claude Code & LLMs', role: 'Prompt & Agentic Workflows', highlight: true },
             { name: 'TensorFlow.js', role: 'Client-Side Neural Graphs', highlight: false },
             { name: 'Computer Vision', role: 'OpenCV & Preprocessing', highlight: false },
             { name: 'RAG & Vector Search', role: 'Retrieval Augmented Gen', highlight: true },
+            { name: 'NLP & spaCy', role: 'TF-IDF & Text Analytics', highlight: false },
             { name: 'BiLSTM + BERT', role: 'Hybrid NLP Pipelines', highlight: false },
             { name: 'Scikit-Learn', role: 'Predictive Classifiers', highlight: false }
         ]
@@ -22,11 +24,12 @@ const DISCIPLINES = [
         number: '02',
         category: 'FULL-STACK PLATFORMS',
         headline: 'High-Throughput Web & Reactive Systems',
-        proof: 'Engineered in CampusHub & AlgoViz Studio (60 FPS Engine)',
+        proof: 'Engineered in DevPilot AI, CampusHub & AlgoViz Studio (60 FPS Engine)',
         skills: [
             { name: 'React 19 & Next.js', role: 'Modern Component Systems', highlight: true },
             { name: 'Python', role: 'FastAPI & Streamlit Backends', highlight: true },
             { name: 'Node.js & Express', role: 'RESTful Microservices', highlight: false },
+            { name: 'Firebase & Firestore', role: 'Auth & Real-Time Sync', highlight: false },
             { name: 'Tailwind CSS', role: 'Responsive Design Tokens', highlight: false },
             { name: 'Framer Motion', role: 'Editorial Physics & Motion', highlight: false },
             { name: 'Vite & Web APIs', role: 'Low-Latency Bundling', highlight: false }

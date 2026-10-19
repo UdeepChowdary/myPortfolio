@@ -1,0 +1,34 @@
+.neural-xray-container {
+  position: fixed;
+  inset: 0;
+  z-index: -1; /* Behind main content, above base texture */
+  pointer-events: none;
+  
+  /* The X-Ray flashlight effect via CSS masks */
+  -webkit-mask-image: radial-gradient(
+    350px circle at var(--x) var(--y),
+    rgba(0, 0, 0, 1) 0%,
+    rgba(0, 0, 0, 0.5) 40%,
+    transparent 80%
+  );
+  mask-image: radial-gradient(
+    350px circle at var(--x) var(--y),
+    rgba(0, 0, 0, 1) 0%,
+    rgba(0, 0, 0, 0.5) 40%,
+    transparent 80%
+  );
+
+  /* Add a subtle glowing ring where the flashlight edges are */
+  background: radial-gradient(
+    350px circle at var(--x) var(--y),
+    rgba(255, 43, 43, 0.03) 0%,
+    rgba(255, 43, 43, 0.08) 50%,
+    transparent 80%
+  );
+}
+
+.neural-xray-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}

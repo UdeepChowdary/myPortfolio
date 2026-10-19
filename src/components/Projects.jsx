@@ -4,7 +4,7 @@ import { ExternalLink, Github } from 'lucide-react';
 import { projectsData } from '../data/projects';
 import './Projects.css';
 
-const N = projectsData.length; // 5
+const N = projectsData.length;
 
 const StackedCard = ({ project, i, progress }) => {
     // Each card shrinks and fades slightly as you scroll past it, creating depth
@@ -19,15 +19,17 @@ const StackedCard = ({ project, i, progress }) => {
     const targetOpacity = 1 - (((N - 1) - i) * 0.15);
     const opacity = useTransform(progress, [start, end], [1, targetOpacity]);
 
-    // Parallax effect for the image inside the card
-    // The image will slowly pan downwards as the user scrolls through the entire projects section
-    const imageY = useTransform(progress, [0, 1], ['-10%', '10%']);
-
     // Offset each card slightly lower than the previous one so they create a visible "stack" edge
     const topOffset = `calc(var(--nav-height) + 120px + ${i * 25}px)`;
 
     return (
-        <div className="project-card-container" style={{ top: topOffset }}>
+        <div 
+            className="project-card-container" 
+            style={{ 
+                top: topOffset,
+                zIndex: i + 1 
+            }}
+        >
             <motion.div 
                 className="project-card-inner" 
                 style={{ scale, opacity, transformOrigin: 'top center' }}
@@ -65,11 +67,11 @@ const StackedCard = ({ project, i, progress }) => {
                     <div className="pc-img-frame">
                         {project.imageLight && project.imageDark ? (
                             <>
-                                <motion.img style={{ y: imageY, scale: 1.2 }} src={project.imageLight} alt={project.title} className="pc-img pc-img--light" loading="lazy" />
-                                <motion.img style={{ y: imageY, scale: 1.2 }} src={project.imageDark}  alt={project.title} className="pc-img pc-img--dark"  loading="lazy" />
+                                <img src={project.imageLight} alt={project.title} className="pc-img pc-img--light" loading="lazy" />
+                                <img src={project.imageDark}  alt={project.title} className="pc-img pc-img--dark"  loading="lazy" />
                             </>
                         ) : project.image ? (
-                            <motion.img style={{ y: imageY, scale: 1.2 }} src={project.image} alt={project.title} className="pc-img" loading="lazy" />
+                            <img src={project.image} alt={project.title} className="pc-img" loading="lazy" />
                         ) : (
                             <div className="pc-img-placeholder" />
                         )}
@@ -97,9 +99,23 @@ const Projects = () => {
         setActiveIndex(idx);
     });
 
+    // Seamlessly hide section 2 header when crossing towards section 3 so it never overlaps section 3
+    // Card 5 stacks completely as scrollYProgress reaches (N - 1) / N = 5/6 = 0.833.
+    // Between 0.90 and 0.97, as Section 3 approaches, the header smoothly fades out and moves up.
+    const headerOpacity = useTransform(scrollYProgress, [0.90, 0.97], [1, 0], { clamp: true });
+    const headerY = useTransform(scrollYProgress, [0.90, 0.97], [0, -35], { clamp: true });
+    const headerPointerEvents = useTransform(scrollYProgress, (v) => v > 0.95 ? 'none' : 'auto');
+
     return (
         <section id="projects" className="projects-section" ref={containerRef}>
-            <header className="projects-header">
+            <motion.header 
+                className="projects-header"
+                style={{ 
+                    opacity: headerOpacity, 
+                    y: headerY,
+                    pointerEvents: headerPointerEvents
+                }}
+            >
                 <div className="projects-header-inner">
                     <div className="section-header projects-section-header">
                         <span className="section-number">02</span>
@@ -121,7 +137,7 @@ const Projects = () => {
                         </div>
                     </div>
                 </div>
-            </header>
+            </motion.header>
 
             <div className="project-cards-wrap">
                 {projectsData.map((project, i) => (

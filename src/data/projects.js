@@ -18,6 +18,24 @@ export const projectsData = [
         ]
     },
     {
+        id: 'devpilot-ai',
+        title: 'DevPilot AI',
+        tagline: 'AI Career & Developer Acceleration Suite',
+        featured: false,
+        description: 'An AI-powered developer career platform featuring an offline-capable ATS Resume Analyzer (spaCy, TF-IDF, RAKE), GitHub Profile Analyzer, AI Mock Interviewer, and LeetCode Coach powered by Gemini API. Built with Firebase Auth, Firestore, and automated security CI/CD scanning.',
+        image: '/projects/devpilot.png',
+        tags: ['Python', 'Streamlit', 'NLP', 'Gemini API', 'Firebase'],
+        link: 'https://devpilot-ai.streamlit.app/',
+        github: 'https://github.com/UdeepChowdary/DevPilot_AI',
+        award: 'Featured Developer AI Platform',
+        metrics: 'spaCy & TF-IDF ATS Engine · Gemini AI Coach · Cloud Sync',
+        architecture: [
+            'Offline-capable ATS Resume Analyzer combining spaCy, TF-IDF, and RAKE keyword extraction algorithms.',
+            'AI Mock Interviewer and LeetCode problem coach orchestrating Gemini API for tailored developer preparation.',
+            'Multi-user cloud synchronization with Firebase Auth and Firestore, hardened with HMAC session tokens and CI/CD security pipelines (Semgrep, Gitleaks, pip-audit).'
+        ]
+    },
+    {
         id: 'derm-ai',
         title: 'Derm.AI',
         tagline: 'AI Skin Condition Detector',
@@ -84,12 +102,12 @@ export const projectsData = [
         link: 'https://campus-hub-lilac.vercel.app/',
         github: 'https://github.com/UdeepChowdary/Kalvium_Projuct_MEEvErsion.git',
         award: 'Community & Academic Engineering',
-        metrics: 'Gemini Vision Flyer Parsing · Zero Clash RSVP Guarantee',
+        metrics: 'Gemini Vision Flyer Parsing · 270+ Students · Zero Clash Guarantee',
         architecture: [
-            'Centralized campus event discovery and organization platform built specifically for AIFT students and juniors, co-developed with Mageshwaran.',
+            'Centralized campus event discovery and organization platform built specifically for Kalvium and AIFT students, co-developed with Mageshwaran.',
             'Client-side Gemini API vision pipeline parsing physical event posters and extracting structured event metadata directly in browser storage.',
-            'Three unified role workspaces: Student clash-free RSVP feed, Organizer Studio, and Manager Verification Studio.',
-            'Adaptive dual light and dark theme design system engineered with Tailwind CSS and Next.js.'
+            'Engineered responsive UI and backend event architecture, scaled from 26 students (Squad 83) to 270+ students across junior batches.',
+            'Three unified role workspaces: Student clash-free RSVP feed, Organizer Studio, and Manager Verification Studio.'
         ]
     }
 ];

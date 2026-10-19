@@ -1,6 +1,6 @@
 .contact-section {
     padding: 12rem 0;
-    background-color: var(--bg);
+    background-color: transparent; /* Changed for X-Ray */
 }
 
 .contact-container {

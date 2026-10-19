@@ -4,7 +4,7 @@ import './Proof.css';
 const proofs = [
     { value: '1ST',  qualifier: 'PLACE',      label: 'IEEE Genesis 2026 · AI/ML Track' },
     { value: '₹10K', qualifier: 'PRIZE',      label: 'National Hackathon Winner'       },
-    { value: '9.15', qualifier: 'CGPA',       label: 'SRM University AP'               },
+    { value: '9.07', qualifier: 'CGPA',       label: 'SRM University AP'               },
     { value: '4×',   qualifier: 'HACKATHONS', label: 'Top 5 Finishes'                  },
 ];
 

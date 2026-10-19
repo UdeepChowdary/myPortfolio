@@ -8,6 +8,7 @@ import Navbar from './components/Navbar';
 import BackToTop from './components/BackToTop';
 import NotFound from './components/NotFound';
 import Home from './pages/Home';
+import NeuralXRay from './components/NeuralXRay';
 
 const Terminal = React.lazy(() => import('./components/Terminal'));
 
@@ -40,6 +41,7 @@ function App() {
           >
             {/* Abstract background grid overlay */}
             <div className="global-bg-texture"></div>
+            <NeuralXRay />
 
             <Navbar />
             <main>

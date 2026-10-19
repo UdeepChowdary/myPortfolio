@@ -387,6 +387,12 @@ const Terminal = ({ isOpen, onClose, onOpen }) => {
     const [isSnakeActive, setIsSnakeActive] = useState(false);
     const [currentDir, setCurrentDir] = useState('/');
     const [isSimulating, setIsSimulating] = useState(false);
+    
+    // --- Pyodide State ---
+    const [pyodideInstance, setPyodideInstance] = useState(null);
+    const [isPythonMode, setIsPythonMode] = useState(false);
+    const [isLoadingPython, setIsLoadingPython] = useState(false);
+
     const simulationTimersRef = useRef([]);
 
     const endRef = useRef(null);
@@ -515,6 +521,40 @@ const Terminal = ({ isOpen, onClose, onOpen }) => {
         }
     }, [isOpen, isSnakeActive]);
 
+    const initPyodide = async () => {
+        if (pyodideInstance || isLoadingPython) return;
+        setIsLoadingPython(true);
+        try {
+            const pyodide = await window.loadPyodide({
+                stdout: (text) => setHistory(prev => [...prev, { type: 'output', text }]),
+                stderr: (text) => setHistory(prev => [...prev, { type: 'error', text }])
+            });
+            // Provide a custom built-in module 'udeep' for fun
+            pyodide.runPython(`
+import sys
+class Udeep:
+    def __init__(self):
+        self.name = "Udeep Chowdary Naripeddi"
+        self.role = "AI & Machine Learning Engineer"
+        self.skills = ["Python", "TensorFlow", "PyTorch", "React", "Node.js", "Computer Vision", "RAG"]
+    
+    def about(self):
+        print(f"{self.name} - {self.role}")
+        print("Specializing in Computer Vision, RAG architectures, and production-grade software craft.")
+        
+    def get_skills(self):
+        return self.skills
+
+sys.modules['udeep'] = Udeep()
+            `);
+            setPyodideInstance(pyodide);
+            setHistory(prev => [...prev, { type: 'output', text: 'Python 3.11.3 (WebAssembly) initialized. Try typing `import udeep; udeep.about()`' }]);
+        } catch (err) {
+            setHistory(prev => [...prev, { type: 'error', text: 'Failed to load Python environment.' }]);
+        }
+        setIsLoadingPython(false);
+    };
+
     const runBuildSimulation = (currentHistory) => {
         setIsSimulating(true);
         const steps = [
@@ -560,14 +600,15 @@ const Terminal = ({ isOpen, onClose, onOpen }) => {
         });
     };
 
-    const handleCommand = (e) => {
+    const handleCommand = async (e) => {
         if (isSimulating) return;
 
         if (e.ctrlKey && e.key.toLowerCase() === 'c') {
             e.preventDefault();
             cancelSimulations();
             const promptPath = currentDir === '/' ? '~' : '~/secrets';
-            setHistory(prev => [...prev, { type: 'input', text: `visitor@udeep-portfolio:${promptPath}$ ${input}^C` }]);
+            const promptStr = isPythonMode ? '>>> ' : `visitor@udeep-portfolio:${promptPath}$ `;
+            setHistory(prev => [...prev, { type: 'input', text: `${promptStr}${input}^C` }]);
             setInput('');
             return;
         }
@@ -575,7 +616,7 @@ const Terminal = ({ isOpen, onClose, onOpen }) => {
         if (e.key === 'Enter') {
             const rawInput = input.trim();
             const promptPath = currentDir === '/' ? '~' : '~/secrets';
-            const promptText = `visitor@udeep-portfolio:${promptPath}$ ${rawInput}`;
+            const promptText = isPythonMode ? `>>> ${rawInput}` : `visitor@udeep-portfolio:${promptPath}$ ${rawInput}`;
 
             if (rawInput === '') {
                 setHistory(prev => [...prev, { type: 'input', text: promptText }]);
@@ -583,17 +624,60 @@ const Terminal = ({ isOpen, onClose, onOpen }) => {
                 return;
             }
 
+            let newHistory = [...history, { type: 'input', text: promptText }];
+
+            if (isPythonMode) {
+                if (rawInput === 'exit()' || rawInput === 'quit()' || rawInput === 'exit') {
+                    setIsPythonMode(false);
+                    setHistory([...newHistory, { type: 'output', text: 'Exited Python mode.' }]);
+                    setInput('');
+                    return;
+                }
+                
+                setHistory(newHistory);
+                setInput('');
+                
+                if (isLoadingPython) {
+                    setHistory(prev => [...prev, { type: 'error', text: 'Python environment is still loading... Please wait.' }]);
+                    return;
+                }
+
+                if (pyodideInstance) {
+                    try {
+                        const result = await pyodideInstance.runPythonAsync(rawInput);
+                        if (result !== undefined) {
+                            setHistory(prev => [...prev, { type: 'output', text: String(result) }]);
+                        }
+                    } catch (err) {
+                        // Extract just the error message without the massive Python traceback unless necessary
+                        const errorLines = String(err).split('\n').filter(line => line.trim().length > 0);
+                        const errorMessage = errorLines[errorLines.length - 1] || String(err);
+                        setHistory(prev => [...prev, { type: 'error', text: errorMessage }]);
+                    }
+                }
+                return;
+            }
+
             const tokens = rawInput.split(/\s+/);
             const cmd = tokens[0].toLowerCase();
             const arg = tokens.slice(1).join(' ').trim();
-
-            let newHistory = [...history, { type: 'input', text: promptText }];
 
             if (cmd === 'clear') {
                 newHistory = [];
             } else if (cmd === 'exit') {
                 onClose();
                 setInput('');
+                return;
+            } else if (cmd === 'python' || cmd === 'python3') {
+                setIsPythonMode(true);
+                newHistory.push({ type: 'output', text: 'Starting Python environment...' });
+                setHistory(newHistory);
+                setInput('');
+                if (!pyodideInstance) {
+                    initPyodide();
+                } else {
+                    setHistory(prev => [...prev, { type: 'output', text: 'Python 3.11.3 (WebAssembly) ready.' }]);
+                }
                 return;
             } else if (cmd === 'matrix') {
                 setIsMatrixActive(prev => {
@@ -727,7 +811,7 @@ const Terminal = ({ isOpen, onClose, onOpen }) => {
                                     
                                     <div className="term-input-line">
                                         <span className="term-prompt">
-                                            visitor@udeep-portfolio:{currentDir === '/' ? '~' : '~/secrets'}$
+                                            {isPythonMode ? '>>>' : `visitor@udeep-portfolio:${currentDir === '/' ? '~' : '~/secrets'}$`}
                                         </span>
                                         <input 
                                             ref={inputRef}
