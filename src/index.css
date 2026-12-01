@@ -1,5 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@400;500&family=Syne:wght@700;800&display=swap');
-
 :root {
   /* DARK THEME (Default) */
   --bg: #080808;
@@ -10,6 +8,14 @@
   --red: #FF2B2B;
   --red-dark: #B91C1C;
   --border: #292929;
+
+  /* Semantic aliases — kept so every component resolves to one palette */
+  --text-primary: var(--text);
+  --text-secondary: var(--text-muted);
+
+  /* Geometry */
+  --radius-sm: 2px;
+  --radius-md: 6px;
 
   /* Typography */
   --font-display: 'Syne', sans-serif;
@@ -208,6 +214,65 @@ ul {
 
 ::-webkit-scrollbar-thumb:hover {
   background: var(--text-muted);
+}
+
+/* Skip link — visible only when focused */
+.skip-link {
+  position: absolute;
+  top: -100px;
+  left: 1rem;
+  z-index: 10000;
+  padding: 0.75rem 1.25rem;
+  background: var(--red);
+  color: #fff;
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+}
+
+.skip-link:focus {
+  top: 1rem;
+}
+
+/* Utilities */
+.text-red {
+  color: var(--red);
+}
+
+.gradient-text {
+  background: linear-gradient(120deg, var(--red) 0%, var(--red-dark) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.glass-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+@keyframes status-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%      { opacity: 0.3; transform: scale(0.7); }
+}
+
+.pulse-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--red);
+  animation: status-pulse 1.4s ease-in-out infinite;
+}
+
+/* Section-level failure state (ErrorBoundary fallback) */
+.section-fallback {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 4rem 2rem;
+  text-align: center;
+  color: var(--text-muted);
+  border-top: 1px solid var(--border);
 }
 
 /* Accessibility */

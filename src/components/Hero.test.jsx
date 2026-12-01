@@ -1,0 +1,69 @@
+import React from 'react';
+import { render, screen, fireEvent } from '@testing-library/react';
+import { describe, it, expect, vi } from 'vitest';
+import Hero from './Hero';
+
+describe('Hero Component', () => {
+    it('renders candidate role, name headings, and primary CTA links', () => {
+        render(<Hero />);
+
+        expect(screen.getByText('AI / ML ENGINEER')).toBeInTheDocument();
+        expect(screen.getByText('UDEEP')).toBeInTheDocument();
+        expect(screen.getByText('CHOWDARY')).toBeInTheDocument();
+        expect(screen.getByText('NARIPEDDI')).toBeInTheDocument();
+        expect(screen.getByRole('link', { name: /view work/i })).toHaveAttribute('href', '#projects');
+        expect(screen.getByRole('button', { name: /resume/i })).toBeInTheDocument();
+    });
+
+    it('opens ResumeModal when RESUME button is clicked, and closes on Escape or close button', () => {
+        render(<Hero />);
+
+        // Modal should initially not be in the document
+        expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+
+        // Click RESUME button
+        const resumeBtn = screen.getByRole('button', { name: /resume/i });
+        fireEvent.click(resumeBtn);
+
+        // Resume modal should now be open
+        const dialog = screen.getByRole('dialog');
+        expect(dialog).toBeInTheDocument();
+        expect(screen.getByText('RESUME PREVIEW')).toBeInTheDocument();
+
+        // Close via close button
+        const closeBtn = screen.getByRole('button', { name: /close dialog/i });
+        fireEvent.click(closeBtn);
+        expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+
+        // Re-open and close via Escape key
+        fireEvent.click(resumeBtn);
+        expect(screen.getByRole('dialog')).toBeInTheDocument();
+
+        fireEvent.keyDown(document, { key: 'Escape' });
+        expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+
+    it('renders CMD + K trigger when onTerminalClick is provided and handles click', () => {
+        const onTerminalClick = vi.fn();
+        render(<Hero onTerminalClick={onTerminalClick} />);
+
+        const cmdKButton = screen.getByRole('button', { name: /open command palette/i });
+        expect(cmdKButton).toBeInTheDocument();
+
+        fireEvent.click(cmdKButton);
+        expect(onTerminalClick).toHaveBeenCalledTimes(1);
+    });
+
+    it('triggers onTerminalClick when Cmd+K or Ctrl+K is pressed', () => {
+        const onTerminalClick = vi.fn();
+        render(<Hero onTerminalClick={onTerminalClick} />);
+
+        // Meta (Command) + K
+        fireEvent.keyDown(window, { key: 'k', metaKey: true });
+        expect(onTerminalClick).toHaveBeenCalledTimes(1);
+
+        // Ctrl + K
+        fireEvent.keyDown(window, { key: 'k', ctrlKey: true });
+        expect(onTerminalClick).toHaveBeenCalledTimes(2);
+    });
+});

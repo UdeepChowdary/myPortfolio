@@ -6,36 +6,78 @@
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-  <!-- Google Fonts: Outfit, Inter & JetBrains Mono -->
+  <!-- Fonts actually used by the design system (see src/index.css) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@400;500&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
 
   <!-- Primary SEO -->
-  <title>Udeep Chowdary | AI Engineer & Full Stack Developer</title>
-  <meta name="description" content="Portfolio of Udeep Chowdary Naripeddi — AI Engineer and Full Stack Developer specializing in React, Node.js, Python, and emerging AI technologies like Vector Databases and Prompt Engineering." />
-  <meta name="keywords" content="Udeep Chowdary, AI Engineer, Full Stack Developer, React, Node.js, Python, MERN Stack, Portfolio" />
+  <title>Udeep Chowdary | AI &amp; ML Engineer</title>
+  <meta name="description" content="Portfolio of Udeep Chowdary Naripeddi — AI/ML engineer building computer vision, RAG and autonomous systems, plus the full-stack products around them." />
+  <meta name="keywords" content="Udeep Chowdary, AI Engineer, Machine Learning Engineer, Computer Vision, RAG, React, Python, Portfolio" />
   <meta name="author" content="Udeep Chowdary Naripeddi" />
+  <link rel="canonical" href="https://udeepchowdary.vercel.app/" />
 
   <!-- Open Graph (Facebook, LinkedIn, WhatsApp) -->
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://udeepchowdary.vercel.app/" />
-  <meta property="og:title" content="Udeep Chowdary | AI Engineer & Full Stack Developer" />
-  <meta property="og:description" content="CS student passionate about combining Full Stack development with AI — React, Node.js, Python, Vector Databases & more." />
-  <meta property="og:image" content="https://udeepchowdary.vercel.app/og-preview.png" />
+  <meta property="og:title" content="Udeep Chowdary | AI &amp; ML Engineer" />
+  <meta property="og:description" content="Applied AI engineer — computer vision, RAG and autonomous systems, built into shipping products." />
+  <meta property="og:image" content="https://udeepchowdary.vercel.app/og-preview.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
 
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:url" content="https://udeepchowdary.vercel.app/" />
-  <meta name="twitter:title" content="Udeep Chowdary | AI Engineer & Full Stack Developer" />
-  <meta name="twitter:description" content="CS student passionate about combining Full Stack development with AI — React, Node.js, Python, Vector Databases & more." />
-  <meta name="twitter:image" content="https://udeepchowdary.vercel.app/og-preview.png" />
+  <meta name="twitter:title" content="Udeep Chowdary | AI &amp; ML Engineer" />
+  <meta name="twitter:description" content="Applied AI engineer — computer vision, RAG and autonomous systems, built into shipping products." />
+  <meta name="twitter:image" content="https://udeepchowdary.vercel.app/og-preview.jpg" />
 
   <!-- Theme color for mobile browsers -->
-  <meta name="theme-color" content="#020205" />
+  <meta name="theme-color" content="#080808" />
 
-  <!-- Pyodide for Real Python execution in the Terminal -->
-  <script src="https://cdn.jsdelivr.net/pyodide/v0.25.0/full/pyodide.js"></script>
+  <!-- Schema.org Structured Data (JSON-LD) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Person",
+        "@id": "https://udeepchowdary.vercel.app/#person",
+        "name": "Udeep Chowdary Naripeddi",
+        "jobTitle": "AI & Machine Learning Engineer",
+        "url": "https://udeepchowdary.vercel.app/",
+        "sameAs": [
+          "https://github.com/UdeepChowdary",
+          "https://www.linkedin.com/in/udeep-chowdary-naripeddi-99908627b"
+        ],
+        "alumniOf": "SRM University AP",
+        "knowsAbout": [
+          "Artificial Intelligence",
+          "Machine Learning",
+          "Computer Vision",
+          "RAG",
+          "Full Stack Development"
+        ],
+        "awards": [
+          "1st Place (AI/ML Track) IEEE Genesis Hackathon 2026",
+          "2nd Runner-Up AIFT Summer Challenge 2025"
+        ]
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://udeepchowdary.vercel.app/#website",
+        "name": "Udeep Chowdary Naripeddi",
+        "url": "https://udeepchowdary.vercel.app/",
+        "description": "Portfolio of Udeep Chowdary Naripeddi — AI/ML engineer building computer vision, RAG and autonomous systems, plus the full-stack products around them.",
+        "author": {
+          "@id": "https://udeepchowdary.vercel.app/#person"
+        }
+      }
+    ]
+  }
+  </script>
 
   <!-- Set theme before React loads to prevent flashing -->
   <script>
@@ -44,6 +86,10 @@
         var localTheme = localStorage.getItem('theme');
         var themeToSet = localTheme ? localTheme : 'dark';
         document.documentElement.setAttribute('data-theme', themeToSet);
+        var metaTheme = document.querySelector('meta[name="theme-color"]');
+        if (metaTheme) {
+          metaTheme.setAttribute('content', themeToSet === 'light' ? '#F7F7F4' : '#080808');
+        }
       } catch (e) {}
     })();
   </script>

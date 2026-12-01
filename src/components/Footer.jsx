@@ -1,5 +1,6 @@
 import React from 'react';
 import { Github, Linkedin, Mail, Terminal } from 'lucide-react';
+import { PROFILE } from '../data/profile';
 import ThemeToggle from './ThemeToggle';
 import './Footer.css';
 
@@ -11,19 +12,19 @@ const Footer = ({ onTerminalClick }) => {
                     
                     <div className="footer-left">
                         <span className="footer-brand">UDEEP.</span>
-                        <span className="footer-meta">© {new Date().getFullYear()} Udeep Chowdary Naripeddi.</span>
+                        <span className="footer-meta">© {new Date().getFullYear()} {PROFILE.name}.</span>
                         <span className="footer-meta">Engineered with React.</span>
                     </div>
                     
                     <div className="footer-right">
                         <div className="footer-socials">
-                            <a href="https://github.com/UdeepChowdary" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+                            <a href={PROFILE.github} target="_blank" rel="noopener noreferrer" aria-label="GitHub">
                                 <Github size={16} />
                             </a>
-                            <a href="https://www.linkedin.com/in/udeep-chowdary-naripeddi-99908627b" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
+                            <a href={PROFILE.linkedin} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
                                 <Linkedin size={16} />
                             </a>
-                            <a href="mailto:udeepchowdary06@gmail.com" aria-label="Email">
+                            <a href={`mailto:${PROFILE.email}`} aria-label="Email">
                                 <Mail size={16} />
                             </a>
                         </div>

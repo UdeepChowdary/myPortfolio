@@ -1,5 +1,6 @@
 import React, { Suspense } from 'react';
 import Hero from '../components/Hero';
+import AwardsStrip from '../components/AwardsStrip';
 import Projects from '../components/Projects';
 import Approach from '../components/Approach';
 import About from '../components/About';
@@ -21,6 +22,9 @@ const Home = ({ onTerminalClick }) => (
   <>
     {/* 01 HERO */}
     <Hero onTerminalClick={onTerminalClick} />
+
+    {/* COMPACT PROOF STRIP */}
+    <AwardsStrip />
 
     {/* 02 SELECTED WORK */}
     <ErrorBoundary>

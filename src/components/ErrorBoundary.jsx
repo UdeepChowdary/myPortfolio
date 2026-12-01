@@ -4,9 +4,10 @@ class ErrorBoundary extends React.Component {
   constructor(props) {
     super(props);
     this.state = { hasError: false };
+    this.handleRetry = this.handleRetry.bind(this);
   }
 
-  static getDerivedStateFromError(error) {
+  static getDerivedStateFromError() {
     return { hasError: true };
   }
 
@@ -14,11 +15,18 @@ class ErrorBoundary extends React.Component {
     console.error('ErrorBoundary caught a dynamic loading error:', error, errorInfo);
   }
 
+  handleRetry() {
+    this.setState({ hasError: false });
+  }
+
   render() {
     if (this.state.hasError) {
       return this.props.fallback || (
-        <div style={{ padding: '20px', textAlign: 'center', color: 'var(--text-secondary)' }}>
-          <p>⚠️ Failed to load this section.</p>
+        <div className="section-fallback">
+          <p>Failed to load this section.</p>
+          <button type="button" className="btn btn-outline" onClick={this.handleRetry}>
+            Retry
+          </button>
         </div>
       );
     }

@@ -1,0 +1,419 @@
+/* ═══════════════════════════════════════════════
+   ARCHITECTURE MODAL — Deep-Dive Specification Dialog
+   ═══════════════════════════════════════════════ */
+
+.arch-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 999999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+}
+
+.arch-modal-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(8px);
+}
+
+.arch-modal-content {
+    position: relative;
+    background: var(--bg);
+    width: 100%;
+    max-width: 960px;
+    max-height: calc(100vh - 3rem);
+    overflow-y: auto;
+    border-radius: var(--radius-sm);
+    box-shadow: 0 30px 60px rgba(0, 0, 0, 0.6);
+    border: 1px solid var(--border);
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+[data-theme="light"] .arch-modal-content {
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.12);
+}
+
+/* ── Header Bar ── */
+.arch-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.5rem 2rem 1rem;
+    border-bottom: 1px solid var(--border);
+}
+
+.arch-modal-header-meta {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.arch-modal-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--red);
+    letter-spacing: 0.08em;
+}
+
+.arch-modal-award {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    border-left: 1px solid var(--border);
+    padding-left: 1rem;
+}
+
+.arch-modal-close {
+    width: 38px;
+    height: 38px;
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: color 0.2s ease, border-color 0.2s ease;
+    flex-shrink: 0;
+}
+
+.arch-modal-close:hover {
+    color: var(--text);
+    border-color: var(--text);
+}
+
+/* ── Headline & Metrics ── */
+.arch-modal-headline {
+    padding: 2rem 2rem 1.5rem;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+}
+
+.arch-modal-title {
+    font-family: var(--font-display);
+    font-size: clamp(1.75rem, 3.5vw, 2.75rem);
+    line-height: 1.05;
+    text-transform: uppercase;
+    color: var(--text);
+    margin: 0 0 0.5rem;
+    letter-spacing: -0.02em;
+}
+
+.arch-modal-tagline {
+    font-family: var(--font-mono);
+    font-size: 0.9375rem;
+    color: var(--red);
+    margin: 0 0 1rem;
+}
+
+.arch-modal-metrics {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    color: var(--text-muted);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    background: var(--surface-2);
+    padding: 0.5rem 0.875rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+}
+
+.arch-metrics-icon {
+    color: var(--red);
+    flex-shrink: 0;
+}
+
+/* ── Modal Body & Sections ── */
+.arch-modal-body {
+    padding: 2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 2.5rem;
+}
+
+.arch-section {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+.arch-section-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.arch-section-num {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--red);
+}
+
+.arch-section-title {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text);
+    margin: 0;
+}
+
+.arch-section-rule {
+    flex: 1;
+    height: 1px;
+    background-color: var(--border);
+}
+
+/* ── Pipeline Topology ── */
+.arch-pipeline-nav {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.5rem;
+}
+
+.arch-pipeline-step-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 0.875rem 1rem;
+    cursor: pointer;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: all 0.2s ease;
+    color: var(--text);
+    position: relative;
+}
+
+.arch-pipeline-step-btn:hover {
+    border-color: var(--text-muted);
+}
+
+.arch-pipeline-step-btn.active {
+    border-color: var(--red);
+    background: var(--surface-2);
+}
+
+.arch-step-indicator {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    overflow: hidden;
+}
+
+.arch-step-index {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--red);
+    letter-spacing: 0.05em;
+}
+
+.arch-step-label {
+    font-family: var(--font-body);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--text);
+    line-height: 1.25;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.arch-step-arrow {
+    color: var(--border);
+    flex-shrink: 0;
+    margin-left: 0.25rem;
+}
+
+.arch-pipeline-step-btn.active .arch-step-arrow {
+    color: var(--red);
+}
+
+/* Active Stage Spotlight */
+.arch-pipeline-spotlight {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--red);
+    border-radius: var(--radius-sm);
+    padding: 1.25rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.arch-spotlight-top {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+}
+
+.arch-spotlight-phase {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--red);
+    letter-spacing: 0.06em;
+}
+
+.arch-spotlight-title {
+    font-family: var(--font-display);
+    font-size: 1.125rem;
+    text-transform: uppercase;
+    color: var(--text);
+    margin: 0;
+}
+
+.arch-spotlight-desc {
+    font-family: var(--font-body);
+    font-size: 0.9375rem;
+    color: var(--text-muted);
+    line-height: 1.6;
+    margin: 0;
+}
+
+/* ── Specifications List ── */
+.arch-specs-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.arch-spec-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    padding: 0.875rem 1.25rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+}
+
+.arch-spec-bullet {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--red);
+    flex-shrink: 0;
+    padding-top: 0.125rem;
+}
+
+.arch-spec-text {
+    font-family: var(--font-body);
+    font-size: 0.9375rem;
+    color: var(--text);
+    line-height: 1.6;
+}
+
+/* ── Tradeoffs Card ── */
+.arch-tradeoff-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--red);
+    border-radius: var(--radius-sm);
+    padding: 1.25rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.arch-tradeoff-header {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: var(--red);
+}
+
+.arch-tradeoff-icon {
+    flex-shrink: 0;
+}
+
+.arch-tradeoff-text {
+    font-family: var(--font-body);
+    font-size: 0.9375rem;
+    color: var(--text-muted);
+    line-height: 1.65;
+    margin: 0;
+}
+
+/* ── Footer Actions ── */
+.arch-modal-footer {
+    padding: 1.25rem 2rem 1.75rem;
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+}
+
+.arch-modal-actions {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.arch-dismiss-btn {
+    margin-left: auto;
+}
+
+/* ── Responsive ── */
+@media (max-width: 768px) {
+    .arch-modal-overlay {
+        padding: 0.75rem;
+    }
+
+    .arch-modal-header {
+        padding: 1.25rem 1.25rem 0.875rem;
+    }
+
+    .arch-modal-headline {
+        padding: 1.5rem 1.25rem 1.25rem;
+    }
+
+    .arch-modal-body {
+        padding: 1.5rem 1.25rem;
+        gap: 2rem;
+    }
+
+    .arch-modal-footer {
+        padding: 1.25rem;
+    }
+
+    .arch-pipeline-nav {
+        grid-template-columns: 1fr;
+    }
+
+    .arch-step-arrow {
+        display: none;
+    }
+
+    .arch-dismiss-btn {
+        margin-left: 0;
+        width: 100%;
+    }
+}

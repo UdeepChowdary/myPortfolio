@@ -46,7 +46,14 @@ const Approach = () => (
             <div className="section-header">
                 <span className="section-number">03</span>
                 <h2 className="section-title">APPROACH</h2>
-                <div className="section-header-rule" />
+                <motion.div
+                    className="section-header-rule"
+                    initial={{ scaleX: 0 }}
+                    whileInView={{ scaleX: 1 }}
+                    viewport={{ once: true, margin: '-60px' }}
+                    transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
+                    style={{ transformOrigin: 'left' }}
+                />
             </div>
 
             <motion.div

@@ -18,18 +18,49 @@
     align-items: flex-start;
 }
 
+.hero-role-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-bottom: 2rem;
+}
+
 .hero-role-label {
     font-family: var(--font-mono);
     font-size: 0.875rem;
     color: var(--red);
     letter-spacing: 0.1em;
-    margin-bottom: 2rem;
     text-transform: uppercase;
+}
+
+.hero-role-sep {
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    color: var(--border);
+}
+
+.hero-availability-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.hero-availability-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: var(--red);
 }
 
 .hero-title {
     font-size: clamp(3.6rem, 7vw, 7.2rem);
-    line-height: 0.9;
+    line-height: 0.92;
     margin-bottom: 3rem;
     text-transform: uppercase;
     color: var(--text);
@@ -37,7 +68,16 @@
     flex-direction: column;
 }
 
-.hero-title-line { display: block; }
+.hero-title-mask {
+    display: block;
+    overflow: hidden;
+    padding-bottom: 0.04em;
+}
+
+.hero-title-line {
+    display: block;
+    will-change: transform;
+}
 
 .hero-subtitle {
     font-size: clamp(1.125rem, 2vw, 1.5rem);
@@ -48,14 +88,15 @@
 
 .hero-actions {
     display: flex;
-    gap: 1.5rem;
+    flex-wrap: wrap;
+    gap: 1.25rem;
     align-items: center;
 }
 
 /* ── RIGHT: Editorial identity panel ── */
 .hero-visual {
     grid-column: span 5;
-    height: 750px;
+    height: 640px;
     position: relative;
 }
 
@@ -63,49 +104,73 @@
     width: 100%;
     height: 100%;
     display: flex;
-    justify-content: center;
+    flex-direction: column;
+    justify-content: flex-end;
     align-items: center;
     position: relative;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    overflow: hidden;
 }
+
+.hero-corner {
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    z-index: 3;
+    pointer-events: none;
+}
+
+.hero-corner.tl { top: 10px; left: 10px; border-top: 1px solid var(--red); border-left: 1px solid var(--red); }
+.hero-corner.tr { top: 10px; right: 10px; border-top: 1px solid var(--red); border-right: 1px solid var(--red); }
+.hero-corner.bl { bottom: 44px; left: 10px; border-bottom: 1px solid var(--red); border-left: 1px solid var(--red); }
+.hero-corner.br { bottom: 44px; right: 10px; border-bottom: 1px solid var(--red); border-right: 1px solid var(--red); }
 
 .hero-profile-image {
     width: 100%;
-    height: 100%;
-    object-fit: contain;
-    object-position: right center;
-    transform: scale(1.15) translateX(4rem);
+    height: calc(100% - 34px);
+    object-fit: cover;
+    object-position: center top;
 }
 
-/* Default (Dark Mode) */
-.img-light { display: none; }
-.img-dark { display: block; }
-
-/* Light Mode Overrides */
-[data-theme="light"] .img-light { display: block; }
-[data-theme="light"] .img-dark { display: none; }
-
-/* CMD+K badge */
-.cmd-k-trigger {
-    position: fixed;
-    bottom: 2rem;
-    right: 2rem;
+.hero-plate-caption {
+    width: 100%;
+    height: 34px;
+    padding: 0 1rem;
     display: flex;
     align-items: center;
+    justify-content: space-between;
+    border-top: 1px solid var(--border);
+    background: var(--bg);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    z-index: 2;
+}
+
+/* Inline CMD+K badge */
+.cmd-k-trigger {
+    height: 46px;
+    display: inline-flex;
+    align-items: center;
     gap: 0.5rem;
-    padding: 0.5rem 0.75rem;
+    padding: 0 1rem;
     background: var(--surface);
     border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
     color: var(--text-muted);
     font-family: var(--font-mono);
     font-size: 0.75rem;
+    letter-spacing: 0.06em;
     cursor: pointer;
-    z-index: 100;
-    transition: all 0.2s ease;
+    transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
 }
 
 .cmd-k-trigger:hover {
     color: var(--text);
-    border-color: var(--text-muted);
+    border-color: var(--red);
+    background: var(--surface-2);
 }
 
 /* ── Responsive ── */
@@ -119,7 +184,7 @@
         grid-column: span 1;
         padding: 4rem 0;
     }
-    .hero-title { font-size: clamp(3rem, 12vw, 4rem); }
+    .hero-title { font-size: clamp(2.4rem, 10.5vw, 3.75rem); }
     .hero-actions {
         flex-direction: column;
         width: 100%;

@@ -1,26 +1,44 @@
 .contact-section {
-    padding: 12rem 0;
+    padding: 6rem 0;
     background-color: transparent; /* Changed for X-Ray */
 }
 
 .contact-container {
     display: flex;
     flex-direction: column;
-    gap: 8rem;
+    gap: 4rem;
+}
+
+.contact-section-header {
+    margin-bottom: 2rem;
 }
 
 .contact-heading {
     font-family: var(--font-display);
     font-size: clamp(4rem, 10vw, 9rem);
-    line-height: 0.85;
+    line-height: 0.88;
     text-transform: uppercase;
     color: var(--text);
     display: flex;
     flex-direction: column;
 }
 
+.contact-heading-mask {
+    display: block;
+    overflow: hidden;
+    padding-bottom: 0.04em;
+}
+
 .contact-heading-line {
     display: block;
+    will-change: transform;
+}
+
+.contact-cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-top: 3rem;
 }
 
 .contact-rule {
@@ -35,20 +53,29 @@
     padding: 2rem 0;
 }
 
-.contact-link {
+.contact-link-cell {
     display: flex;
     flex-direction: column;
-    gap: 1rem;
+    gap: 0.75rem;
     padding: 0 2rem;
     border-left: 1px solid var(--border);
 }
 
-.contact-link:first-child {
+.contact-link-cell:first-child {
     border-left: none;
     padding-left: 0;
 }
 
+.contact-link {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
 .link-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
     font-family: var(--font-mono);
     font-size: 0.75rem;
     color: var(--red);
@@ -56,14 +83,43 @@
     letter-spacing: 0.1em;
 }
 
+.link-arrow {
+    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.contact-link:hover .link-arrow {
+    transform: translate(2px, -2px);
+}
+
 .link-value {
     font-size: 1rem;
     color: var(--text);
     transition: color 0.2s ease;
+    word-break: break-word;
 }
 
 .contact-link:hover .link-value {
     color: var(--text-muted);
+}
+
+.contact-inline-action {
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    background: transparent;
+    border: none;
+    padding: 0;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: color 0.2s ease;
+}
+
+.contact-inline-action:hover {
+    color: var(--red);
 }
 
 @media (max-width: 1099px) {
@@ -71,7 +127,7 @@
         grid-template-columns: repeat(2, 1fr);
         row-gap: 3rem;
     }
-    .contact-link:nth-child(3) {
+    .contact-link-cell:nth-child(3) {
         border-left: none;
         padding-left: 0;
     }
@@ -81,6 +137,9 @@
     .contact-section {
         padding: 6rem 0;
     }
+    .contact-heading {
+        font-size: clamp(2.3rem, 10.2vw, 3.5rem);
+    }
     .contact-container {
         gap: 4rem;
     }
@@ -89,7 +148,7 @@
         row-gap: 2rem;
         padding: 1.5rem 0;
     }
-    .contact-link {
+    .contact-link-cell {
         border-left: none;
         padding: 0;
     }

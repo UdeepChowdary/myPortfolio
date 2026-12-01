@@ -8,11 +8,7 @@ const BackToTop = () => {
 
     // Show button when page is scrolled down 500px
     const toggleVisibility = () => {
-        if (window.scrollY > 500) {
-            setIsVisible(true);
-        } else {
-            setIsVisible(false);
-        }
+        setIsVisible(window.scrollY > 500);
     };
 
     const scrollToTop = () => {
@@ -23,7 +19,7 @@ const BackToTop = () => {
     };
 
     useEffect(() => {
-        window.addEventListener('scroll', toggleVisibility);
+        window.addEventListener('scroll', toggleVisibility, { passive: true });
         return () => window.removeEventListener('scroll', toggleVisibility);
     }, []);
 
@@ -31,13 +27,14 @@ const BackToTop = () => {
         <AnimatePresence>
             {isVisible && (
                 <motion.button
+                    type="button"
                     className="back-to-top"
                     onClick={scrollToTop}
                     aria-label="Scroll back to top"
                     initial={{ opacity: 0, scale: 0.5 }}
                     animate={{ opacity: 1, scale: 1 }}
                     exit={{ opacity: 0, scale: 0.5 }}
-                    whileHover={{ y: -5, boxShadow: '0 0 20px rgba(99, 102, 241, 0.45)' }}
+                    whileHover={{ y: -4 }}
                     whileTap={{ scale: 0.9 }}
                 >
                     <ArrowUp size={24} />

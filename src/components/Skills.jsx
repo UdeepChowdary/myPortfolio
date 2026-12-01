@@ -59,7 +59,14 @@ const Skills = () => {
                 <div className="section-header">
                     <span className="section-number">05</span>
                     <h2 className="section-title">CAPABILITIES</h2>
-                    <div className="section-header-rule" />
+                    <motion.div
+                        className="section-header-rule"
+                        initial={{ scaleX: 0 }}
+                        whileInView={{ scaleX: 1 }}
+                        viewport={{ once: true, margin: '-60px' }}
+                        transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
+                        style={{ transformOrigin: 'left' }}
+                    />
                 </div>
 
                 {/* ARCHITECTURAL META BAR */}
@@ -101,16 +108,20 @@ const Skills = () => {
                                 
                                 <div className="skills-grid">
                                     {discipline.skills.map((skill, sIdx) => (
-                                        <div 
+                                        <motion.div 
                                             key={sIdx} 
                                             className={`skill-cell ${skill.highlight ? 'skill-cell--highlight' : ''}`}
+                                            initial={{ opacity: 0, y: 10 }}
+                                            whileInView={{ opacity: 1, y: 0 }}
+                                            viewport={{ once: true, margin: '-40px' }}
+                                            transition={{ duration: 0.35, delay: Math.min(sIdx * 0.04, 0.25) }}
                                         >
                                             <div className="skill-cell-top">
                                                 <span className="skill-name">{skill.name}</span>
                                                 <ArrowUpRight size={13} className="skill-arrow" />
                                             </div>
                                             <span className="skill-role">{skill.role}</span>
-                                        </div>
+                                        </motion.div>
                                     ))}
                                 </div>
                             </div>

@@ -1,43 +1,91 @@
 .not-found-section {
-    min-height: 80vh;
+    min-height: calc(100vh - var(--nav-height));
+    padding: calc(var(--nav-height) + 3rem) 0 4rem;
     display: flex;
     align-items: center;
     justify-content: center;
-    text-align: center;
-    padding: 5rem 0;
 }
 
-.not-found-content {
-    padding: 4rem 2rem;
-    max-width: 600px;
+.not-found-card {
+    max-width: 680px;
     margin: 0 auto;
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+}
+
+.not-found-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    padding: 0.875rem 1.5rem;
+    border-bottom: 1px solid var(--border);
+    background-color: var(--bg);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+}
+
+.not-found-tag {
+    color: var(--red);
+    font-weight: 500;
+}
+
+.not-found-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--text-muted);
+}
+
+.not-found-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: var(--red);
+}
+
+.not-found-body {
+    padding: 3.5rem 2.5rem;
     display: flex;
     flex-direction: column;
-    align-items: center;
-    gap: 1.5rem;
+    align-items: flex-start;
+    gap: 1.25rem;
 }
 
 .error-code {
-    font-size: 8rem;
+    font-family: var(--font-display);
+    font-size: clamp(5rem, 12vw, 8.5rem);
     font-weight: 800;
-    line-height: 1;
+    line-height: 0.9;
+    letter-spacing: -0.03em;
+    color: var(--text);
     margin: 0;
 }
 
-.not-found-content h2 {
-    font-size: 2rem;
-    color: var(--text-primary);
+.not-found-title {
+    font-family: var(--font-display);
+    font-size: clamp(1.5rem, 3vw, 2.25rem);
+    text-transform: uppercase;
+    color: var(--text);
+    margin: 0;
 }
 
-.not-found-content p {
-    color: var(--text-secondary);
-    font-size: 1.1rem;
-    margin-bottom: 1rem;
+.not-found-desc {
+    color: var(--text-muted);
+    font-size: 1rem;
+    line-height: 1.6;
+    max-width: 46ch;
+    margin: 0 0 0.75rem;
 }
 
-.home-link {
-    display: flex;
-    align-items: center;
-    gap: 0.8rem;
-    text-decoration: none;
+.not-found-cta {
+    margin-top: 0.25rem;
+}
+
+@media (max-width: 640px) {
+    .not-found-body {
+        padding: 2.5rem 1.5rem;
+    }
 }

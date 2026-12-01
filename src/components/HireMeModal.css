@@ -20,9 +20,10 @@
     background: var(--bg);
     width: 100%;
     max-width: 1200px;
-    border-radius: 24px;
+    max-height: calc(100vh - 2rem);
+    overflow-y: auto;
+    border-radius: var(--radius-md);
     box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
-    overflow: hidden;
     border: 1px solid var(--border);
     z-index: 1;
 }
@@ -31,9 +32,9 @@
     position: absolute;
     top: 1.5rem;
     right: 1.5rem;
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-sm);
     background: var(--surface);
     border: 1px solid var(--border);
     color: var(--text-muted);
@@ -99,6 +100,15 @@
     gap: 1.5rem;
 }
 
+/* Honeypot — hidden from humans, catches naive bots */
+.hire-honeypot {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+}
+
 .input-group {
     display: flex;
     flex-direction: column;
@@ -121,9 +131,9 @@
 .input-group textarea {
     background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: 12px;
+    border-radius: var(--radius-sm);
     padding: 1rem 1.25rem;
-    font-family: var(--font-sans);
+    font-family: var(--font-body);
     font-size: 1rem;
     color: var(--text);
     outline: none;
@@ -139,31 +149,81 @@
 .input-group input:focus,
 .input-group textarea:focus {
     border-color: var(--red);
-    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1);
+    box-shadow: 0 0 0 3px rgba(255, 43, 43, 0.12);
 }
 
 .hire-submit-btn {
     background: var(--red);
     color: #fff;
-    border: none;
-    border-radius: 999px;
-    padding: 1.25rem;
-    font-family: var(--font-display);
-    font-size: 1rem;
-    font-weight: 700;
+    border: 1px solid var(--red);
+    border-radius: var(--radius-sm);
+    padding: 1.125rem;
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-transform: uppercase;
     letter-spacing: 0.05em;
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
     cursor: pointer;
-    transition: transform 0.2s ease, background-color 0.2s ease;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
     margin-top: 0.5rem;
 }
 
-.hire-submit-btn:hover {
+.hire-submit-btn:hover:not(:disabled) {
     background: var(--red-dark);
-    transform: translateY(-2px);
+    border-color: var(--red-dark);
+}
+
+.hire-submit-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.hire-form-status {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    padding: 0.875rem 1rem;
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+}
+
+.hire-form-status.error {
+    border-color: var(--red);
+    color: var(--text);
+}
+
+.hire-form-status.error svg {
+    color: var(--red);
+    flex-shrink: 0;
+}
+
+.hire-success {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+    padding: 2rem 0;
+}
+
+.hire-success svg {
+    color: var(--red);
+}
+
+.hire-success h3 {
+    font-size: 1.75rem;
+    text-transform: uppercase;
+    color: var(--text);
+}
+
+.hire-success p {
+    color: var(--text-muted);
 }
 
 .hire-direct-contact {
@@ -200,8 +260,8 @@
     max-width: 480px;
     aspect-ratio: 1 / 1.414; /* A4 Ratio */
     background: #fff; /* Paper color */
-    border-radius: 12px;
-    box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+    border-radius: var(--radius-sm);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
     overflow: hidden;
     margin-bottom: 2rem;
     border: 1px solid var(--border);
@@ -212,7 +272,29 @@
     width: 100%;
     height: 100%;
     border: none;
-    pointer-events: none; /* Prevent iframe from capturing scroll inside modal if it's just a preview */
+    pointer-events: none; /* Scroll stays with the modal, the link below opens the PDF */
+}
+
+.resume-open-link {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.75rem;
+    background: rgba(8, 8, 8, 0.85);
+    color: #fff;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+}
+
+.resume-open-link:hover {
+    background: var(--red);
+    color: #fff;
 }
 
 .resume-download-btn {
@@ -229,7 +311,7 @@
 }
 
 .resume-download-btn:hover {
-    color: #e85d04;
+    color: var(--red);
 }
 
 /* Responsive */
@@ -238,13 +320,13 @@
         grid-template-columns: 1fr;
         min-height: auto;
     }
-    
+
     .hire-resume-section {
         border-left: none;
         border-top: 1px solid var(--border);
         padding: 3rem 2rem;
     }
-    
+
     .hire-form-section {
         padding: 3rem 2rem;
     }

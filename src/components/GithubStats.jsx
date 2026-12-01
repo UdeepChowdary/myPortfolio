@@ -1,30 +1,13 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
+import { motion } from 'framer-motion';
 import { GitHubCalendar } from 'react-github-calendar';
 import { Github, ExternalLink, GitCommit } from 'lucide-react';
+import { PROFILE } from '../data/profile';
+import { useTheme } from '../hooks/useTheme';
 import './GithubStats.css';
 
 const GithubStats = () => {
-    const [currentTheme, setCurrentTheme] = useState(() => {
-        if (typeof window !== 'undefined') {
-            return document.documentElement.getAttribute('data-theme') || 'dark';
-        }
-        return 'dark';
-    });
-
-    useEffect(() => {
-        const updateTheme = () => {
-            const theme = document.documentElement.getAttribute('data-theme') || 'dark';
-            setCurrentTheme(theme);
-        };
-
-        const observer = new MutationObserver(updateTheme);
-        observer.observe(document.documentElement, {
-            attributes: true,
-            attributeFilter: ['data-theme']
-        });
-
-        return () => observer.disconnect();
-    }, []);
+    const { theme } = useTheme();
 
     // Editorial Redline palette for calendar blocks
     const selectTheme = {
@@ -39,16 +22,29 @@ const GithubStats = () => {
                 <div className="section-header">
                     <span className="section-number">07</span>
                     <h2 className="section-title">GITHUB HEATMAP</h2>
-                    <div className="section-header-rule" />
+                    <motion.div
+                        className="section-header-rule"
+                        initial={{ scaleX: 0 }}
+                        whileInView={{ scaleX: 1 }}
+                        viewport={{ once: true, margin: '-60px' }}
+                        transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
+                        style={{ transformOrigin: 'left' }}
+                    />
                 </div>
 
                 {/* EDITORIAL ACTIVITY DOSSIER */}
-                <div className="github-dossier">
+                <motion.div
+                    className="github-dossier"
+                    initial={{ opacity: 0, y: 18 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, margin: '-60px' }}
+                    transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+                >
                     {/* DOSSIER HEADER BAR */}
                     <div className="github-topbar">
                         <div className="github-identity">
                             <Github size={16} className="github-icon" />
-                            <span className="github-handle">UDEEPCHOWDARY</span>
+                            <span className="github-handle">{PROFILE.githubHandle.toUpperCase()}</span>
                             <span className="github-sep">/</span>
                             <span className="github-sub">COMMIT TELEMETRY</span>
                         </div>
@@ -59,7 +55,7 @@ const GithubStats = () => {
                                 LIVE FEED
                             </span>
                             <a 
-                                href="https://github.com/UdeepChowdary" 
+                                href={PROFILE.github} 
                                 target="_blank" 
                                 rel="noopener noreferrer" 
                                 className="github-link-btn"
@@ -73,8 +69,8 @@ const GithubStats = () => {
                     {/* HEATMAP CALENDAR WRAPPER */}
                     <div className="github-calendar-wrapper">
                         <GitHubCalendar 
-                            username="UdeepChowdary" 
-                            colorScheme={currentTheme === 'light' ? 'light' : 'dark'}
+                            username={PROFILE.githubHandle} 
+                            colorScheme={theme === 'light' ? 'light' : 'dark'}
                             theme={selectTheme}
                             blockSize={13}
                             blockMargin={4}
@@ -92,7 +88,7 @@ const GithubStats = () => {
                             <span>YEAR-ROUND ENGINEERING ACTIVITY</span>
                         </div>
                     </div>
-                </div>
+                </motion.div>
             </div>
         </section>
     );

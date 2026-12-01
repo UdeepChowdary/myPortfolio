@@ -6,27 +6,25 @@ const Preloader = ({ onComplete }) => {
     const [counter, setCounter] = useState(0);
 
     useEffect(() => {
-        // Fast, cinematic counter from 0 to 100
+        // Short, cinematic counter. Caps at ~700ms so it can't delay first paint.
         let count = 0;
+        let completeTimer;
         const interval = setInterval(() => {
-            // Speed up the counter as it gets closer to 100
-            const increment = Math.floor(Math.random() * 5) + 1;
-            count += increment;
-            
+            count += Math.floor(Math.random() * 7) + 5;
+
             if (count >= 100) {
-                count = 100;
                 setCounter(100);
                 clearInterval(interval);
-                // Pause at 100% for a split second before triggering onComplete
-                setTimeout(() => {
-                    onComplete();
-                }, 400);
+                completeTimer = setTimeout(onComplete, 180);
             } else {
                 setCounter(count);
             }
-        }, 30); // update every 30ms
+        }, 24);
 
-        return () => clearInterval(interval);
+        return () => {
+            clearInterval(interval);
+            clearTimeout(completeTimer);
+        };
     }, [onComplete]);
 
     return (

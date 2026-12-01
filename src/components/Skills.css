@@ -170,8 +170,18 @@
     transform: translateY(-2px);
 }
 
+.skill-cell .skill-arrow {
+    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), color 0.2s ease;
+}
+
+.skill-cell:hover .skill-arrow {
+    transform: translate(2px, -2px);
+    color: var(--red);
+}
+
 .skill-cell--highlight {
     border-left: 2px solid var(--red);
+    background: linear-gradient(90deg, rgba(255, 43, 43, 0.06), var(--bg) 65%);
 }
 
 .skill-cell-top {

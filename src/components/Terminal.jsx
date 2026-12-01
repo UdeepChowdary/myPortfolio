@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Terminal as TerminalIcon, X } from 'lucide-react';
-import { useLenis } from 'lenis/react';
 import { COMMANDS, VIRTUAL_FS } from '../data/terminalCommands';
+import { useModalBehavior } from '../hooks/useModalBehavior';
 import './Terminal.css';
 
 // ============================================
@@ -15,6 +15,7 @@ const MatrixRain = () => {
         const canvas = canvasRef.current;
         if (!canvas) return;
         const ctx = canvas.getContext('2d');
+        if (!ctx) return;
         let animationId;
 
         const resizeCanvas = () => {
@@ -52,7 +53,7 @@ const MatrixRain = () => {
         };
 
         const loop = () => {
-            draw();
+            if (!document.hidden) draw();
             animationId = requestAnimationFrame(loop);
         };
         loop();
@@ -244,6 +245,7 @@ const SnakeGame = ({ onExit }) => {
         const canvas = canvasRef.current;
         if (!canvas) return;
         const ctx = canvas.getContext('2d');
+        if (!ctx) return;
         const gridCount = 20;
         const cellSize = canvas.width / gridCount;
 
@@ -377,6 +379,22 @@ const SnakeGame = ({ onExit }) => {
 // ============================================
 // MAIN TERMINAL COMPONENT
 // ============================================
+const SHELL_COMMANDS = [
+    'help',
+    'whoami',
+    'ai',
+    'skills',
+    'clear',
+    'repo',
+    'snake',
+    'matrix',
+    'python',
+    'ls',
+    'cat',
+    'cd',
+    'exit'
+];
+
 const Terminal = ({ isOpen, onClose, onOpen }) => {
     const [history, setHistory] = useState([
         { type: 'output', text: 'Welcome to UdeepOS v1.0.0.' },
@@ -394,9 +412,13 @@ const Terminal = ({ isOpen, onClose, onOpen }) => {
     const [isLoadingPython, setIsLoadingPython] = useState(false);
 
     const simulationTimersRef = useRef([]);
+    const commandHistoryRef = useRef([]);
+    const historyIndexRef = useRef(-1);
+    const draftRef = useRef('');
 
     const endRef = useRef(null);
     const inputRef = useRef(null);
+    const windowRef = useRef(null);
 
     const cancelSimulations = useCallback(() => {
         if (simulationTimersRef.current.length > 0) {
@@ -406,12 +428,26 @@ const Terminal = ({ isOpen, onClose, onOpen }) => {
         setIsSimulating(false);
     }, []);
 
-    // Clean up simulations when closed
-    useEffect(() => {
-        if (!isOpen) {
-            cancelSimulations();
-        }
-    }, [isOpen, cancelSimulations]);
+    // Reset transient state and close. All close paths go through here so the
+    // cleanup is event-driven rather than an effect that fires on every change.
+    const closeTerminal = useCallback(() => {
+        cancelSimulations();
+        setIsSnakeActive(false);
+        setIsMatrixActive(false);
+        setInput('');
+        historyIndexRef.current = -1;
+        draftRef.current = '';
+        onClose();
+    }, [cancelSimulations, onClose]);
+
+    useModalBehavior({
+        isOpen,
+        onClose: closeTerminal,
+        containerRef: windowRef,
+        initialFocusRef: inputRef,
+        // Inside Snake, Escape leaves the game instead of the terminal.
+        closeOnEscape: !isSnakeActive,
+    });
 
     // Clean up simulations on unmount
     useEffect(() => {
@@ -427,6 +463,9 @@ const Terminal = ({ isOpen, onClose, onOpen }) => {
         if (!isOpen) return;
 
         const handleGlobalKeyDown = (e) => {
+            // The input has its own Ctrl+C handler; this one only catches the
+            // case where focus is elsewhere (e.g. while the input is disabled).
+            if (e.target === inputRef.current) return;
             if (e.ctrlKey && e.key.toLowerCase() === 'c') {
                 cancelSimulations();
                 setHistory(prev => [...prev, { type: 'input', text: '^C' }]);
@@ -446,85 +485,36 @@ const Terminal = ({ isOpen, onClose, onOpen }) => {
     }, [history, isOpen, isSnakeActive]);
 
 
-    // Stop Lenis smooth scroll when terminal is open so it doesn't
-    // conflict with the overlay's own scroll lock
-    const lenis = useLenis();
-    useEffect(() => {
-        if (!lenis) return;
-        if (isOpen) {
-            lenis.stop();
-            document.body.style.overflow = 'hidden';
-        } else {
-            lenis.start();
-            document.body.style.overflow = 'unset';
-        }
-        return () => {
-            lenis.start();
-            document.body.style.overflow = 'unset';
-        };
-    }, [isOpen, lenis]);
-
     // Handle keyboard shortcut (Ctrl+`)
     useEffect(() => {
         const handleKeyDown = (e) => {
             if (e.ctrlKey && e.key === '`') {
                 e.preventDefault();
-                if (isOpen) onClose();
+                if (isOpen) closeTerminal();
                 else onOpen();
             }
         };
         window.addEventListener('keydown', handleKeyDown);
         return () => window.removeEventListener('keydown', handleKeyDown);
-    }, [isOpen, onClose, onOpen]);
-
-    // Trap focus inside terminal window when open
-    useEffect(() => {
-        if (!isOpen) return;
-
-        const handleFocusTrap = (e) => {
-            if (e.key !== 'Tab') return;
-
-            const focusableElements = [
-                document.querySelector('.term-btn.close'),
-                inputRef.current
-            ].filter(Boolean);
-
-            if (focusableElements.length === 0) return;
-
-            const firstElement = focusableElements[0];
-            const lastElement = focusableElements[focusableElements.length - 1];
-
-            if (e.shiftKey) {
-                if (document.activeElement === firstElement) {
-                    lastElement.focus();
-                    e.preventDefault();
-                }
-            } else {
-                if (document.activeElement === lastElement) {
-                    firstElement.focus();
-                    e.preventDefault();
-                }
-            }
-        };
-
-        window.addEventListener('keydown', handleFocusTrap);
-        return () => window.removeEventListener('keydown', handleFocusTrap);
-    }, [isOpen]);
-
-    // Handle autofocus when opened
-    useEffect(() => {
-        if (isOpen && !isSnakeActive) {
-            const timer = setTimeout(() => {
-                inputRef.current?.focus();
-            }, 50);
-            return () => clearTimeout(timer);
-        }
-    }, [isOpen, isSnakeActive]);
+    }, [isOpen, closeTerminal, onOpen]);
 
     const initPyodide = async () => {
         if (pyodideInstance || isLoadingPython) return;
         setIsLoadingPython(true);
         try {
+            // Loaded on demand rather than in index.html so the ~200 kB runtime
+            // never competes with first paint.
+            if (!window.loadPyodide) {
+                await new Promise((resolve, reject) => {
+                    const script = document.createElement('script');
+                    script.src = 'https://cdn.jsdelivr.net/pyodide/v0.25.0/full/pyodide.js';
+                    script.async = true;
+                    script.onload = resolve;
+                    script.onerror = () => reject(new Error('Pyodide CDN unavailable'));
+                    document.head.appendChild(script);
+                });
+            }
+
             const pyodide = await window.loadPyodide({
                 stdout: (text) => setHistory(prev => [...prev, { type: 'output', text }]),
                 stderr: (text) => setHistory(prev => [...prev, { type: 'error', text }])
@@ -548,14 +538,17 @@ class Udeep:
 sys.modules['udeep'] = Udeep()
             `);
             setPyodideInstance(pyodide);
-            setHistory(prev => [...prev, { type: 'output', text: 'Python 3.11.3 (WebAssembly) initialized. Try typing `import udeep; udeep.about()`' }]);
+            setHistory(prev => [...prev, { type: 'output', text: `Python ${pyodide.version} (WebAssembly) initialized. Try typing \`import udeep; udeep.about()\`` }]);
         } catch (err) {
-            setHistory(prev => [...prev, { type: 'error', text: 'Failed to load Python environment.' }]);
+            console.error('Pyodide failed to initialize:', err);
+            // Leaving Python mode on would strand the user at a dead prompt.
+            setIsPythonMode(false);
+            setHistory(prev => [...prev, { type: 'error', text: 'Failed to load the Python environment (CDN blocked or offline). Run "python" to retry.' }]);
         }
         setIsLoadingPython(false);
     };
 
-    const runBuildSimulation = (currentHistory) => {
+    const runBuildSimulation = () => {
         setIsSimulating(true);
         const steps = [
             { text: "🚀 vite v7.2.4 building for production...", delay: 200 },
@@ -579,7 +572,7 @@ sys.modules['udeep'] = Udeep()
         });
     };
 
-    const runDevSimulation = (currentHistory) => {
+    const runDevSimulation = () => {
         setIsSimulating(true);
         const steps = [
             { text: "  VITE v7.2.4  ready in 234 ms", delay: 350 },
@@ -610,6 +603,99 @@ sys.modules['udeep'] = Udeep()
             const promptStr = isPythonMode ? '>>> ' : `visitor@udeep-portfolio:${promptPath}$ `;
             setHistory(prev => [...prev, { type: 'input', text: `${promptStr}${input}^C` }]);
             setInput('');
+            historyIndexRef.current = -1;
+            draftRef.current = '';
+            return;
+        }
+
+        if (e.key === 'Tab') {
+            e.preventDefault();
+            if (isPythonMode) return;
+
+            const trimmed = input.trimStart();
+            if (!trimmed) return;
+
+            const currentFiles = currentDir === '/'
+                ? Object.keys(VIRTUAL_FS)
+                : currentDir === '/secrets' && VIRTUAL_FS.secrets
+                    ? Object.keys(VIRTUAL_FS.secrets)
+                    : [];
+
+            if (!input.includes(' ')) {
+                const matchingCommands = SHELL_COMMANDS.filter(cmd => cmd.startsWith(trimmed.toLowerCase()));
+                if (matchingCommands.length === 1) {
+                    setInput(matchingCommands[0]);
+                    return;
+                }
+                if (matchingCommands.length === 0) {
+                    const matchingFiles = currentFiles.filter(file => file.toLowerCase().startsWith(trimmed.toLowerCase()));
+                    if (matchingFiles.length === 1) {
+                        setInput(matchingFiles[0]);
+                        return;
+                    }
+                }
+            } else {
+                const lastSpaceIndex = input.lastIndexOf(' ');
+                const prefix = input.slice(0, lastSpaceIndex + 1);
+                const arg = input.slice(lastSpaceIndex + 1);
+
+                if (arg.startsWith('./')) {
+                    const subArg = arg.slice(2);
+                    const matchingFiles = currentFiles.filter(file => file.toLowerCase().startsWith(subArg.toLowerCase()));
+                    if (matchingFiles.length === 1) {
+                        setInput(`${prefix}./${matchingFiles[0]}`);
+                        return;
+                    }
+                } else if (arg.startsWith('secrets/') && currentDir === '/') {
+                    const subArg = arg.slice('secrets/'.length);
+                    const secretsFiles = Object.keys(VIRTUAL_FS.secrets || {});
+                    const matchingFiles = secretsFiles.filter(file => file.toLowerCase().startsWith(subArg.toLowerCase()));
+                    if (matchingFiles.length === 1) {
+                        setInput(`${prefix}secrets/${matchingFiles[0]}`);
+                        return;
+                    }
+                } else {
+                    const matchingFiles = currentFiles.filter(file => file.toLowerCase().startsWith(arg.toLowerCase()));
+                    if (matchingFiles.length === 1) {
+                        setInput(`${prefix}${matchingFiles[0]}`);
+                        return;
+                    }
+                }
+            }
+            return;
+        }
+
+        if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            const historyList = commandHistoryRef.current;
+            if (historyList.length === 0) return;
+
+            if (historyIndexRef.current === -1) {
+                draftRef.current = input;
+                const newIndex = historyList.length - 1;
+                historyIndexRef.current = newIndex;
+                setInput(historyList[newIndex]);
+            } else if (historyIndexRef.current > 0) {
+                const newIndex = historyIndexRef.current - 1;
+                historyIndexRef.current = newIndex;
+                setInput(historyList[newIndex]);
+            }
+            return;
+        }
+
+        if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            const historyList = commandHistoryRef.current;
+            if (historyIndexRef.current === -1) return;
+
+            if (historyIndexRef.current < historyList.length - 1) {
+                const newIndex = historyIndexRef.current + 1;
+                historyIndexRef.current = newIndex;
+                setInput(historyList[newIndex]);
+            } else {
+                historyIndexRef.current = -1;
+                setInput(draftRef.current);
+            }
             return;
         }
 
@@ -621,8 +707,14 @@ sys.modules['udeep'] = Udeep()
             if (rawInput === '') {
                 setHistory(prev => [...prev, { type: 'input', text: promptText }]);
                 setInput('');
+                historyIndexRef.current = -1;
+                draftRef.current = '';
                 return;
             }
+
+            commandHistoryRef.current.push(rawInput);
+            historyIndexRef.current = -1;
+            draftRef.current = '';
 
             let newHistory = [...history, { type: 'input', text: promptText }];
 
@@ -642,18 +734,21 @@ sys.modules['udeep'] = Udeep()
                     return;
                 }
 
-                if (pyodideInstance) {
-                    try {
-                        const result = await pyodideInstance.runPythonAsync(rawInput);
-                        if (result !== undefined) {
-                            setHistory(prev => [...prev, { type: 'output', text: String(result) }]);
-                        }
-                    } catch (err) {
-                        // Extract just the error message without the massive Python traceback unless necessary
-                        const errorLines = String(err).split('\n').filter(line => line.trim().length > 0);
-                        const errorMessage = errorLines[errorLines.length - 1] || String(err);
-                        setHistory(prev => [...prev, { type: 'error', text: errorMessage }]);
+                if (!pyodideInstance) {
+                    setHistory(prev => [...prev, { type: 'error', text: 'Python environment is unavailable. Type "exit()" then run "python" to retry.' }]);
+                    return;
+                }
+
+                try {
+                    const result = await pyodideInstance.runPythonAsync(rawInput);
+                    if (result !== undefined) {
+                        setHistory(prev => [...prev, { type: 'output', text: String(result) }]);
                     }
+                } catch (err) {
+                    // Extract just the error message without the massive Python traceback unless necessary
+                    const errorLines = String(err).split('\n').filter(line => line.trim().length > 0);
+                    const errorMessage = errorLines[errorLines.length - 1] || String(err);
+                    setHistory(prev => [...prev, { type: 'error', text: errorMessage }]);
                 }
                 return;
             }
@@ -665,18 +760,20 @@ sys.modules['udeep'] = Udeep()
             if (cmd === 'clear') {
                 newHistory = [];
             } else if (cmd === 'exit') {
-                onClose();
-                setInput('');
+                closeTerminal();
                 return;
             } else if (cmd === 'python' || cmd === 'python3') {
-                setIsPythonMode(true);
-                newHistory.push({ type: 'output', text: 'Starting Python environment...' });
                 setHistory(newHistory);
                 setInput('');
-                if (!pyodideInstance) {
-                    initPyodide();
+                if (pyodideInstance) {
+                    setIsPythonMode(true);
+                    setHistory(prev => [...prev, { type: 'output', text: `Python ${pyodideInstance.version} (WebAssembly) ready.` }]);
+                } else if (isLoadingPython) {
+                    setHistory(prev => [...prev, { type: 'error', text: 'Python environment is still loading... Please wait.' }]);
                 } else {
-                    setHistory(prev => [...prev, { type: 'output', text: 'Python 3.11.3 (WebAssembly) ready.' }]);
+                    setIsPythonMode(true);
+                    setHistory(prev => [...prev, { type: 'output', text: 'Starting Python environment...' }]);
+                    initPyodide();
                 }
                 return;
             } else if (cmd === 'matrix') {
@@ -746,12 +843,12 @@ sys.modules['udeep'] = Udeep()
             } else if (rawInput.toLowerCase() === 'npm run build' || rawInput.toLowerCase() === 'vite build') {
                 setHistory(newHistory);
                 setInput('');
-                runBuildSimulation(newHistory);
+                runBuildSimulation();
                 return;
             } else if (rawInput.toLowerCase() === 'npm run dev' || rawInput.toLowerCase() === 'vite' || rawInput.toLowerCase() === 'npm start') {
                 setHistory(newHistory);
                 setInput('');
-                runDevSimulation(newHistory);
+                runDevSimulation();
                 return;
             } else if (COMMANDS[cmd]) {
                 newHistory.push({ type: 'output', text: COMMANDS[cmd] });
@@ -772,12 +869,16 @@ sys.modules['udeep'] = Udeep()
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     exit={{ opacity: 0 }}
-                    onClick={onClose}
+                    onClick={closeTerminal}
                 >
-                    {isMatrixActive && <MatrixRain />}
+                    {isMatrixActive && !isSnakeActive && <MatrixRain />}
 
                     <motion.div 
+                        ref={windowRef}
                         className="terminal-window"
+                        role="dialog"
+                        aria-modal="true"
+                        aria-label="UdeepOS terminal"
                         initial={{ scale: 0.9, y: 20 }}
                         animate={{ scale: 1, y: 0 }}
                         exit={{ scale: 0.9, y: 20 }}
@@ -787,7 +888,7 @@ sys.modules['udeep'] = Udeep()
                     >
                         <div className="terminal-header">
                             <div className="terminal-buttons">
-                                <button className="term-btn close" onClick={onClose} aria-label="Close terminal window"><X size={10} /></button>
+                                <button className="term-btn close" onClick={closeTerminal} aria-label="Close terminal window"><X size={10} /></button>
                                 <button className="term-btn minimize" tabIndex="-1" aria-hidden="true" disabled></button>
                                 <button className="term-btn maximize" tabIndex="-1" aria-hidden="true" disabled></button>
                             </div>

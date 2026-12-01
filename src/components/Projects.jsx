@@ -1,12 +1,17 @@
 import React, { useRef, useState } from 'react';
 import { motion, useScroll, useTransform, useMotionValueEvent } from 'framer-motion';
-import { ExternalLink, Github } from 'lucide-react';
+import { useLenis } from 'lenis/react';
+import { ExternalLink, Github, Layers } from 'lucide-react';
 import { projectsData } from '../data/projects';
+import { useTheme } from '../hooks/useTheme';
+import ArchitectureModal from './ArchitectureModal';
 import './Projects.css';
 
 const N = projectsData.length;
+const IMAGE_WIDTH = 1400;
+const IMAGE_HEIGHT = 788;
 
-const StackedCard = ({ project, i, progress }) => {
+const StackedCard = ({ project, i, progress, theme, onOpenArchitecture }) => {
     // Each card shrinks and fades slightly as you scroll past it, creating depth
     const start = i / N;
     const end = 1;
@@ -24,6 +29,7 @@ const StackedCard = ({ project, i, progress }) => {
 
     return (
         <div 
+            id={`project-${project.id}`}
             className="project-card-container" 
             style={{ 
                 top: topOffset,
@@ -59,6 +65,14 @@ const StackedCard = ({ project, i, progress }) => {
                                 CODE <Github size={14} />
                             </a>
                         )}
+                        <button
+                            type="button"
+                            className="btn btn-outline pc-btn-arch"
+                            onClick={() => onOpenArchitecture(project)}
+                            aria-haspopup="dialog"
+                        >
+                            ARCHITECTURE <Layers size={14} />
+                        </button>
                     </div>
                 </div>
 
@@ -66,12 +80,25 @@ const StackedCard = ({ project, i, progress }) => {
                 <div className="pc-right">
                     <div className="pc-img-frame">
                         {project.imageLight && project.imageDark ? (
-                            <>
-                                <img src={project.imageLight} alt={project.title} className="pc-img pc-img--light" loading="lazy" />
-                                <img src={project.imageDark}  alt={project.title} className="pc-img pc-img--dark"  loading="lazy" />
-                            </>
+                            <img
+                                src={theme === 'light' ? project.imageLight : project.imageDark}
+                                alt={`${project.title} interface`}
+                                className="pc-img"
+                                width={IMAGE_WIDTH}
+                                height={IMAGE_HEIGHT}
+                                loading="lazy"
+                                decoding="async"
+                            />
                         ) : project.image ? (
-                            <img src={project.image} alt={project.title} className="pc-img" loading="lazy" />
+                            <img
+                                src={project.image}
+                                alt={`${project.title} interface`}
+                                className="pc-img"
+                                width={IMAGE_WIDTH}
+                                height={IMAGE_HEIGHT}
+                                loading="lazy"
+                                decoding="async"
+                            />
                         ) : (
                             <div className="pc-img-placeholder" />
                         )}
@@ -85,7 +112,21 @@ const StackedCard = ({ project, i, progress }) => {
 
 const Projects = () => {
     const containerRef = useRef(null);
+    const activeIndexRef = useRef(0);
     const [activeIndex, setActiveIndex] = useState(0);
+    const [selectedProject, setSelectedProject] = useState(null);
+    const { theme } = useTheme();
+    const lenis = useLenis();
+
+    const jumpToProject = (projectId) => {
+        const target = document.getElementById(`project-${projectId}`);
+        if (!target) return;
+        if (lenis) {
+            lenis.scrollTo(target, { offset: -180, duration: 1.0 });
+        } else {
+            target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    };
 
     const { scrollYProgress } = useScroll({
         target: containerRef,
@@ -96,7 +137,11 @@ const Projects = () => {
         let idx = Math.floor(latest * N);
         if (idx >= N) idx = N - 1;
         if (idx < 0) idx = 0;
-        setActiveIndex(idx);
+        // Scroll fires many times per card; only re-render when the card changes.
+        if (idx !== activeIndexRef.current) {
+            activeIndexRef.current = idx;
+            setActiveIndex(idx);
+        }
     });
 
     // Seamlessly hide section 2 header when crossing towards section 3 so it never overlaps section 3
@@ -128,10 +173,14 @@ const Projects = () => {
                             {String(activeIndex + 1).padStart(2, '0')} / {String(N).padStart(2, '0')}
                         </span>
                         <div className="progress-ticks">
-                            {projectsData.map((_, i) => (
-                                <div
-                                    key={i}
+                            {projectsData.map((project, i) => (
+                                <button
+                                    key={project.id}
+                                    type="button"
                                     className={`progress-tick ${i === activeIndex ? 'active' : ''}`}
+                                    onClick={() => jumpToProject(project.id)}
+                                    aria-label={`Jump to ${project.title}`}
+                                    title={project.title}
                                 />
                             ))}
                         </div>
@@ -146,9 +195,17 @@ const Projects = () => {
                         project={project} 
                         i={i} 
                         progress={scrollYProgress} 
+                        theme={theme}
+                        onOpenArchitecture={setSelectedProject}
                     />
                 ))}
             </div>
+
+            <ArchitectureModal
+                project={selectedProject}
+                isOpen={Boolean(selectedProject)}
+                onClose={() => setSelectedProject(null)}
+            />
         </section>
     );
 };
