@@ -27,9 +27,14 @@ const Navbar = () => {
         restDelta: 0.001,
     });
 
-    // Scroll: add border shadow once user moves off top
+    // Scroll: add border shadow once user moves off top and pin active hero at top
     useEffect(() => {
-        const handleScroll = () => setIsScrolled(window.scrollY > 50);
+        const handleScroll = () => {
+            setIsScrolled(window.scrollY > 50);
+            if (window.scrollY < 80) {
+                setActiveSection('hero');
+            }
+        };
         window.addEventListener('scroll', handleScroll, { passive: true });
         return () => window.removeEventListener('scroll', handleScroll);
     }, []);
@@ -38,6 +43,10 @@ const Navbar = () => {
     // retry briefly — but bounded, so unknown routes don't poll forever.
     useEffect(() => {
         const handleIntersect = (entries) => {
+            if (window.scrollY < 80) {
+                setActiveSection('hero');
+                return;
+            }
             entries.forEach((entry) => {
                 if (entry.isIntersecting) setActiveSection(entry.target.id);
             });
@@ -139,9 +148,8 @@ const Navbar = () => {
                     </div>
 
                     <div className="nav-actions">
-                        <button type="button" className="hire-me-btn" onClick={() => setHireMeOpen(true)}>
-                            <span className="hire-me-dot"></span>
-                            HIRE ME
+                        <button type="button" className="hire-me-btn" onClick={() => setHireMeOpen(true)} aria-label="Hire Me">
+                            [ HIRE ME ]
                         </button>
                         <ThemeToggle />
                         {/* Hamburger — mobile only */}

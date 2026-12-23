@@ -1,4 +1,5 @@
 import React, { useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { motion } from 'framer-motion';
 import { X, Download, ExternalLink, FileText } from 'lucide-react';
 import { PROFILE } from '../data/profile';
@@ -16,11 +17,11 @@ const ResumeModal = ({ isOpen, onClose }) => {
         initialFocusRef: closeButtonRef,
     });
 
-    if (!isOpen) return null;
+    if (!isOpen || typeof document === 'undefined') return null;
 
     const pdfSrc = `${PROFILE.resume}#toolbar=0&navpanes=0&scrollbar=0`;
 
-    return (
+    return createPortal(
         <div className="resume-modal-overlay">
             <motion.div
                 className="resume-modal-backdrop"
@@ -117,7 +118,8 @@ const ResumeModal = ({ isOpen, onClose }) => {
                     </div>
                 </footer>
             </motion.div>
-        </div>
+        </div>,
+        document.body
     );
 };
 

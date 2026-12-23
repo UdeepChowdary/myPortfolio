@@ -1,4 +1,5 @@
 import React, { useCallback, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Send, Download, Sparkles, ExternalLink, CheckCircle2, AlertCircle } from 'lucide-react';
 import { PROFILE } from '../data/profile';
@@ -56,7 +57,9 @@ const HireMeModal = ({ isOpen, onClose }) => {
         }
     };
 
-    return (
+    if (typeof document === 'undefined') return null;
+
+    return createPortal(
         <AnimatePresence>
             {isOpen && (
                 <div className="hire-modal-overlay">
@@ -184,7 +187,8 @@ const HireMeModal = ({ isOpen, onClose }) => {
                     </motion.div>
                 </div>
             )}
-        </AnimatePresence>
+        </AnimatePresence>,
+        document.body
     );
 };
 

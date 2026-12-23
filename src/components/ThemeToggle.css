@@ -2,13 +2,13 @@
     background: transparent;
     border: 1px solid var(--border);
     color: var(--text-muted);
-    width: 40px;
-    height: 40px;
+    width: 44px;
+    height: 44px;
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: color 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
     border-radius: 0;
 }
 

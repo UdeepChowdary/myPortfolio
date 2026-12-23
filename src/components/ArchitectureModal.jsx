@@ -1,4 +1,5 @@
 import React, { useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, ExternalLink, Github, Cpu, Layers, GitBranch, ArrowRight } from 'lucide-react';
 import { useModalBehavior } from '../hooks/useModalBehavior';
@@ -16,12 +17,12 @@ const ArchitectureModal = ({ project, isOpen, onClose }) => {
         initialFocusRef: closeButtonRef,
     });
 
-    if (!project) return null;
+    if (!project || typeof document === 'undefined') return null;
 
     const pipeline = project.pipeline || [];
     const activeStage = pipeline[selectedStage] || pipeline[0];
 
-    return (
+    return createPortal(
         <AnimatePresence>
             {isOpen && (
                 <div className="arch-modal-overlay">
@@ -221,7 +222,8 @@ const ArchitectureModal = ({ project, isOpen, onClose }) => {
                     </motion.div>
                 </div>
             )}
-        </AnimatePresence>
+        </AnimatePresence>,
+        document.body
     );
 };
 
