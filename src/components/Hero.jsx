@@ -1,20 +1,23 @@
-import React, { useEffect, useState } from 'react';
-import { motion } from 'framer-motion';
+import React, { useEffect, useRef, useState } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowRight, Terminal } from 'lucide-react';
 import { PROFILE } from '../data/profile';
 import { useTheme } from '../hooks/useTheme';
 import ResumeModal from './ResumeModal';
+import ScrambleText from './ScrambleText';
 import './Hero.css';
+
+const DESKTOP_PORTRAIT_MEDIA = '(min-width: 1024px)';
 
 const Hero = ({ onTerminalClick }) => {
     const { theme } = useTheme();
-    const [showVisual, setShowVisual] = useState(() => window.matchMedia('(min-width: 1100px)').matches);
+    const prefersReducedMotion = useReducedMotion();
+    const stageRef = useRef(null);
+    const [showVisual, setShowVisual] = useState(() => window.matchMedia(DESKTOP_PORTRAIT_MEDIA).matches);
     const [isResumeOpen, setIsResumeOpen] = useState(false);
 
-    // The portrait is hidden below 1100px; unmounting it keeps its 400 kB off
-    // mobile networks entirely.
     useEffect(() => {
-        const query = window.matchMedia('(min-width: 1100px)');
+        const query = window.matchMedia(DESKTOP_PORTRAIT_MEDIA);
         const handleChange = (event) => setShowVisual(event.matches);
         query.addEventListener('change', handleChange);
         return () => query.removeEventListener('change', handleChange);
@@ -31,70 +34,103 @@ const Hero = ({ onTerminalClick }) => {
         return () => window.removeEventListener('keydown', handleKeyDown);
     }, [onTerminalClick]);
 
+    const handleStageMove = (event) => {
+        if (prefersReducedMotion || !stageRef.current) return;
+        const rect = stageRef.current.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const nx = (event.clientX - rect.left) / rect.width - 0.5;
+        const ny = (event.clientY - rect.top) / rect.height - 0.5;
+        stageRef.current.style.setProperty('--hx', `${(nx * 14).toFixed(1)}px`);
+        stageRef.current.style.setProperty('--hy', `${(ny * 10).toFixed(1)}px`);
+        stageRef.current.style.setProperty('--ry', `${(nx * 5).toFixed(2)}deg`);
+        stageRef.current.style.setProperty('--rx', `${(-ny * 4).toFixed(2)}deg`);
+    };
+
+    const handleStageLeave = () => {
+        if (!stageRef.current) return;
+        stageRef.current.style.setProperty('--hx', '0px');
+        stageRef.current.style.setProperty('--hy', '0px');
+        stageRef.current.style.setProperty('--ry', '0deg');
+        stageRef.current.style.setProperty('--rx', '0deg');
+    };
+
     return (
         <section id="hero" className="hero-section">
             <div className="container hero-container">
-                <div className="grid-12 hero-grid">
-
-                    {/* ── LEFT: Identity text ── */}
+                <div className="hero-grid">
+                    {/* ── LEFT: Unboxed Editorial Composition ── */}
                     <div className="hero-content">
                         <motion.div
-                            className="hero-role-row"
-                            initial={{ opacity: 0, y: 10 }}
+                            className="hero-eyebrow"
+                            initial={{ opacity: 0, y: 8 }}
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
                         >
-                            <span className="hero-role-label">AI / ML ENGINEER</span>
-                            <span className="hero-role-sep" aria-hidden="true">/</span>
-                            <span className="hero-availability-badge">
-                                <span className="hero-availability-dot" aria-hidden="true" />
-                                OPEN FOR ROLES
+                            <span className="hero-availability-dot" aria-hidden="true" />
+                            <span className="hero-availability-status">
+                                <ScrambleText text="OPEN TO WORK" />
                             </span>
                         </motion.div>
 
                         <h1 className="hero-title">
-                            {['UDEEP', 'CHOWDARY', 'NARIPEDDI'].map((word, index) => (
-                                <span key={word} className="hero-title-mask">
-                                    <motion.span
-                                        className="hero-title-line"
-                                        initial={{ y: '105%' }}
-                                        animate={{ y: '0%' }}
-                                        transition={{
-                                            duration: 0.75,
-                                            delay: 0.08 + index * 0.09,
-                                            ease: [0.16, 1, 0.3, 1],
-                                        }}
-                                    >
-                                        {word}
-                                    </motion.span>
-                                </span>
-                            ))}
+                            <span className="hero-title-mask">
+                                <motion.span
+                                    className="hero-title-line"
+                                    initial={{ y: '105%' }}
+                                    animate={{ y: '0%' }}
+                                    transition={{ duration: 0.65, delay: 0.05, ease: [0.16, 1, 0.3, 1] }}
+                                >
+                                    <span>UDEEP</span>
+                                </motion.span>
+                            </span>
+                            <span className="hero-title-mask">
+                                <motion.span
+                                    className="hero-title-line"
+                                    initial={{ y: '105%' }}
+                                    animate={{ y: '0%' }}
+                                    transition={{ duration: 0.65, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
+                                >
+                                    <span>CHOWDARY</span>
+                                </motion.span>
+                            </span>
+                            <span className="hero-title-mask">
+                                <motion.span
+                                    className="hero-title-line"
+                                    initial={{ y: '105%' }}
+                                    animate={{ y: '0%' }}
+                                    transition={{ duration: 0.65, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
+                                >
+                                    <span>NARIPEDDI</span>
+                                    <span className="hero-title-dot" aria-hidden="true">.</span>
+                                </motion.span>
+                            </span>
                         </h1>
 
                         <motion.p
                             className="hero-subtitle"
-                            initial={{ opacity: 0, y: 14 }}
+                            initial={{ opacity: 0, y: 10 }}
                             animate={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.6, delay: 0.36, ease: [0.16, 1, 0.3, 1] }}
+                            transition={{ duration: 0.5, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
                         >
-                            Applied AI engineer shipping models as products — computer vision, autonomous agents, and the interfaces around them.
+                            Architecting production LLM agents, computer vision pipelines, and resilient applied AI systems.
                         </motion.p>
 
                         <motion.div
                             className="hero-actions"
-                            initial={{ opacity: 0, y: 14 }}
+                            initial={{ opacity: 0, y: 10 }}
                             animate={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.6, delay: 0.44, ease: [0.16, 1, 0.3, 1] }}
+                            transition={{ duration: 0.5, delay: 0.28, ease: [0.16, 1, 0.3, 1] }}
                         >
-                            <a href="#projects" className="btn btn-primary">
-                                VIEW WORK <ArrowRight size={16} />
+                            <a href="#projects" className="btn btn-primary hero-cta-primary">
+                                <span>View Work</span>
+                                <ArrowRight size={16} className="hero-cta-arrow" aria-hidden="true" />
                             </a>
                             <button
                                 type="button"
-                                className="btn btn-outline"
+                                className="btn btn-outline hero-cta-secondary"
                                 onClick={() => setIsResumeOpen(true)}
                             >
-                                RESUME
+                                Resume
                             </button>
                             {onTerminalClick && (
                                 <button
@@ -104,44 +140,59 @@ const Hero = ({ onTerminalClick }) => {
                                     title="Open Command Palette (Cmd/Ctrl + K)"
                                     aria-label="Open Command Palette"
                                 >
-                                    <Terminal size={14} />
+                                    <Terminal size={14} aria-hidden="true" />
                                     <span>CMD + K</span>
                                 </button>
                             )}
                         </motion.div>
+
+                        <motion.dl
+                            className="hero-facts"
+                            aria-label="Key highlights"
+                            initial={{ opacity: 0, y: 10 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.5, delay: 0.36, ease: [0.16, 1, 0.3, 1] }}
+                        >
+                            <div className="hero-fact-col">
+                                <dt>ACADEMICS</dt>
+                                <dd>{PROFILE.cgpa} CGPA · SRM AP</dd>
+                            </div>
+                            <div className="hero-fact-col">
+                                <dt>RECOGNITION</dt>
+                                <dd>IEEE 1st Place Winner</dd>
+                            </div>
+                            <div className="hero-fact-col">
+                                <dt>FLAGSHIP WORK</dt>
+                                <dd>MedLens · DevPilot AI · CampusHub</dd>
+                            </div>
+                        </motion.dl>
                     </div>
 
-                    {/* ── RIGHT: Editorial identity composition ── */}
+                    {/* ── RIGHT: Pure Lifted Portrait on Open Canvas ── */}
                     {showVisual && (
-                    <motion.div
-                        className="hero-visual"
-                        initial={{ opacity: 0, y: 16 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.8, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
-                    >
-                        <div className="hero-image-wrapper">
-                            <span className="hero-corner tl" aria-hidden="true" />
-                            <span className="hero-corner tr" aria-hidden="true" />
-                            <span className="hero-corner bl" aria-hidden="true" />
-                            <span className="hero-corner br" aria-hidden="true" />
-                            {/* Only the active theme variant is mounted, so the hidden portrait is never downloaded */}
-                            <img
-                                src={theme === 'light' ? '/projects/hero-light.webp' : '/projects/hero-dark.webp'}
-                                alt="Portrait of Udeep Chowdary"
-                                className="hero-profile-image"
-                                width="900"
-                                height="1350"
-                                fetchPriority="high"
-                                decoding="async"
-                            />
-                            <div className="hero-plate-caption">
-                                <span>FIG. 01 // APPLIED AI</span>
-                                <span>SRM AP · {PROFILE.cgpa} CGPA</span>
+                        <motion.div
+                            ref={stageRef}
+                            className="hero-visual"
+                            initial={{ opacity: 0, y: 12 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.75, delay: 0.14, ease: [0.16, 1, 0.3, 1] }}
+                            onMouseMove={handleStageMove}
+                            onMouseLeave={handleStageLeave}
+                        >
+                            <div className="hero-portrait-glow" aria-hidden="true" />
+                            <div className="hero-figure-rig">
+                                <img
+                                    src={theme === 'light' ? '/projects/hero-3d-light.jpg' : '/projects/hero-3d-dark.jpg'}
+                                    alt="Portrait of Udeep Chowdary"
+                                    className={`hero-profile-image ${theme === 'light' ? 'is-light' : 'is-dark'}`}
+                                    width={832}
+                                    height={1248}
+                                    fetchPriority="high"
+                                    decoding="async"
+                                />
                             </div>
-                        </div>
-                    </motion.div>
+                        </motion.div>
                     )}
-
                 </div>
             </div>
 

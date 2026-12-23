@@ -1,77 +1,86 @@
 .hero-section {
     position: relative;
-    min-height: 100vh;
-    display: flex;
-    align-items: center;
     padding-top: var(--nav-height);
-    background-color: transparent; /* Changed for X-Ray */
+    background-color: transparent;
 }
 
-.hero-container { height: 100%; }
-.hero-grid      { align-items: center; }
+.hero-container {
+    padding-top: clamp(2.5rem, 6vh, 4.25rem);
+    padding-bottom: clamp(2.5rem, 6vh, 4rem);
+}
 
-/* ── LEFT ── */
+.hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+    align-items: center;
+    gap: clamp(2rem, 4vw, 4.5rem);
+    width: 100%;
+}
+
+/* ── LEFT: Borderless Editorial Typography & Hairline Facts ── */
 .hero-content {
-    grid-column: span 7;
+    min-width: 0;
     display: flex;
     flex-direction: column;
     align-items: flex-start;
 }
 
-.hero-role-row {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-    margin-bottom: 2rem;
-}
-
-.hero-role-label {
-    font-family: var(--font-mono);
-    font-size: 0.875rem;
-    color: var(--red);
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-}
-
-.hero-role-sep {
-    font-family: var(--font-mono);
-    font-size: 0.875rem;
-    color: var(--border);
-}
-
-.hero-availability-badge {
+.hero-eyebrow {
     display: inline-flex;
     align-items: center;
-    gap: 0.45rem;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-bottom: 1.5rem;
     font-family: var(--font-mono);
-    font-size: 0.75rem;
-    color: var(--text-muted);
-    letter-spacing: 0.08em;
+    font-size: 0.78rem;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
 }
 
 .hero-availability-dot {
     width: 6px;
     height: 6px;
-    border-radius: 50%;
     background-color: var(--red);
+    flex-shrink: 0;
+    @media (prefers-reduced-motion: no-preference) {
+        animation: status-pulse 2s infinite ease-in-out;
+    }
+}
+
+.hero-role-label {
+    color: var(--text);
+    font-weight: 500;
+}
+
+.hero-eyebrow-sep {
+    color: var(--text-muted);
+    opacity: 0.55;
+}
+
+.hero-availability-status {
+    color: var(--red);
+    font-weight: 500;
 }
 
 .hero-title {
-    font-size: clamp(3.6rem, 7vw, 7.2rem);
-    line-height: 0.92;
-    margin-bottom: 3rem;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(2.1rem, 3.75vw, 3.85rem);
+    line-height: 0.9;
+    letter-spacing: -0.04em;
+    margin-bottom: 1.65rem;
     text-transform: uppercase;
     color: var(--text);
     display: flex;
     flex-direction: column;
+    width: 100%;
 }
 
 .hero-title-mask {
     display: block;
     overflow: hidden;
-    padding-bottom: 0.04em;
+    padding: 0.04em 0.16em 0.06em 0;
+    margin-right: -0.16em;
 }
 
 .hero-title-line {
@@ -79,117 +88,263 @@
     will-change: transform;
 }
 
+.hero-title-dot {
+    color: var(--red);
+}
+
 .hero-subtitle {
-    font-size: clamp(1.125rem, 2vw, 1.5rem);
-    max-width: 500px;
-    margin-bottom: 3.5rem;
+    font-size: clamp(1.0625rem, 1.3vw, 1.2rem);
+    max-width: 46ch;
+    margin-bottom: 2.25rem;
     color: var(--text-muted);
+    line-height: 1.6;
 }
 
 .hero-actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 1.25rem;
+    gap: 0.9rem;
     align-items: center;
 }
 
-/* ── RIGHT: Editorial identity panel ── */
-.hero-visual {
-    grid-column: span 5;
-    height: 640px;
-    position: relative;
-}
-
-.hero-image-wrapper {
-    width: 100%;
-    height: 100%;
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-    align-items: center;
-    position: relative;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    overflow: hidden;
-}
-
-.hero-corner {
-    position: absolute;
-    width: 12px;
-    height: 12px;
-    z-index: 3;
-    pointer-events: none;
-}
-
-.hero-corner.tl { top: 10px; left: 10px; border-top: 1px solid var(--red); border-left: 1px solid var(--red); }
-.hero-corner.tr { top: 10px; right: 10px; border-top: 1px solid var(--red); border-right: 1px solid var(--red); }
-.hero-corner.bl { bottom: 44px; left: 10px; border-bottom: 1px solid var(--red); border-left: 1px solid var(--red); }
-.hero-corner.br { bottom: 44px; right: 10px; border-bottom: 1px solid var(--red); border-right: 1px solid var(--red); }
-
-.hero-profile-image {
-    width: 100%;
-    height: calc(100% - 34px);
-    object-fit: cover;
-    object-position: center top;
-}
-
-.hero-plate-caption {
-    width: 100%;
-    height: 34px;
-    padding: 0 1rem;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    border-top: 1px solid var(--border);
-    background: var(--bg);
+.hero-cta-primary,
+.hero-cta-secondary {
+    height: 46px;
+    padding: 0 1.75rem;
     font-family: var(--font-mono);
-    font-size: 0.7rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
     letter-spacing: 0.08em;
-    color: var(--text-muted);
-    z-index: 2;
+    text-transform: uppercase;
+    white-space: nowrap;
 }
 
-/* Inline CMD+K badge */
+.hero-cta-primary {
+    box-shadow: none;
+}
+
+.hero-cta-secondary {
+    background: transparent;
+    border-color: var(--border);
+}
+
+.hero-cta-secondary:hover {
+    border-color: var(--text);
+}
+
+.hero-cta-arrow {
+    transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.hero-cta-primary:hover .hero-cta-arrow {
+    transform: translateX(4px);
+}
+
 .cmd-k-trigger {
     height: 46px;
+    padding: 0 0.25rem 0 1.25rem;
+    margin-left: 0.25rem;
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
-    padding: 0 1rem;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
+    background: transparent;
+    border: none;
+    border-left: 1px solid var(--border);
+    border-radius: 0;
     color: var(--text-muted);
     font-family: var(--font-mono);
     font-size: 0.75rem;
-    letter-spacing: 0.06em;
+    font-weight: 500;
+    letter-spacing: 0.08em;
     cursor: pointer;
-    transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+    white-space: nowrap;
+    transition: color 0.18s ease, transform 0.12s ease;
+}
+
+.cmd-k-trigger svg {
+    color: var(--text-muted);
+    transition: color 0.18s ease;
 }
 
 .cmd-k-trigger:hover {
     color: var(--text);
-    border-color: var(--red);
-    background: var(--surface-2);
+}
+
+.cmd-k-trigger:hover svg {
+    color: var(--red);
+}
+
+.cmd-k-trigger:active {
+    transform: translateY(-1px) scale(0.985);
+}
+
+/* Open Editorial Hairline Facts (mirrors Contact's borderless columns) */
+.hero-facts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+    margin: 3rem 0 0;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+}
+
+.hero-fact-col {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    padding: 0 1.35rem;
+    border-left: 1px solid var(--border);
+}
+
+.hero-fact-col:first-child {
+    padding-left: 0;
+    border-left: none;
+}
+
+.hero-fact-col dt {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.1em;
+    color: var(--red);
+    text-transform: uppercase;
+}
+
+.hero-fact-col dd {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--text);
+    line-height: 1.35;
+}
+
+/* ── RIGHT: Pure Lifted Studio Portrait ── */
+.hero-visual {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    align-self: start;
+    margin-top: -1.25rem;
+    perspective: 1100px;
+}
+
+.hero-portrait-glow {
+    position: absolute;
+    inset: 0% -4% 6% 4%;
+    pointer-events: none;
+    z-index: 1;
+    background: radial-gradient(
+        ellipse 66% 60% at 52% 46%,
+        rgba(225, 45, 45, 0.18) 0%,
+        rgba(145, 16, 16, 0.08) 44%,
+        transparent 74%
+    );
+}
+
+[data-theme="light"] .hero-portrait-glow {
+    background: radial-gradient(
+        ellipse 66% 60% at 52% 46%,
+        rgba(214, 36, 36, 0.08) 0%,
+        rgba(205, 202, 194, 0.16) 44%,
+        transparent 74%
+    );
+}
+
+.hero-figure-rig {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 500px;
+    display: flex;
+    justify-content: center;
+    transform-style: preserve-3d;
+    transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translate3d(var(--hx, 0px), var(--hy, 0px), 0);
+    transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+    will-change: transform;
+}
+
+.hero-profile-image {
+    width: 100%;
+    height: clamp(460px, 60dvh, 550px);
+    object-fit: cover;
+    object-position: center 12%;
+    display: block;
+}
+
+.hero-profile-image.is-dark,
+.hero-profile-image.is-light {
+    -webkit-mask-image:
+        radial-gradient(ellipse 50% 56% at 50% 48%, #000 56%, transparent 98%),
+        linear-gradient(to bottom, #000 0%, #000 78%, transparent 100%);
+    -webkit-mask-composite: source-in;
+    mask-image:
+        radial-gradient(ellipse 50% 56% at 50% 48%, #000 56%, transparent 98%),
+        linear-gradient(to bottom, #000 0%, #000 78%, transparent 100%);
+    mask-composite: intersect;
 }
 
 /* ── Responsive ── */
-@media (max-width: 1099px) {
-    .hero-content { grid-column: span 6; }
-    .hero-visual  { display: none; }
+@media (max-width: 1023px) {
+    .hero-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .hero-visual {
+        display: none;
+    }
+
+    .hero-title {
+        font-size: clamp(2.1rem, 6.2vw, 3.25rem);
+    }
 }
 
 @media (max-width: 767px) {
-    .hero-content {
-        grid-column: span 1;
-        padding: 4rem 0;
+    .hero-container {
+        padding-top: 2rem;
+        padding-bottom: 2.5rem;
     }
-    .hero-title { font-size: clamp(2.4rem, 10.5vw, 3.75rem); }
+
+    .hero-eyebrow {
+        font-size: 0.7rem;
+        gap: 0.45rem;
+        margin-bottom: 1.25rem;
+    }
+
+    .hero-title {
+        font-size: clamp(1.7rem, 7.2vw, 2.45rem);
+        margin-bottom: 1.25rem;
+    }
+
+    .hero-subtitle {
+        font-size: 1rem;
+        margin-bottom: 1.85rem;
+    }
+
     .hero-actions {
         flex-direction: column;
         width: 100%;
         align-items: stretch;
+        gap: 0.75rem;
     }
-    .hero-actions .btn { width: 100%; }
-    .cmd-k-trigger { display: none; }
+
+    .hero-cta-primary,
+    .hero-cta-secondary {
+        width: 100%;
+    }
+
+    .cmd-k-trigger {
+        display: none;
+    }
+
+    .hero-facts {
+        grid-template-columns: 1fr;
+        gap: 1.15rem;
+        margin-top: 2.25rem;
+    }
+
+    .hero-fact-col {
+        border-left: none;
+        padding: 0;
+    }
 }

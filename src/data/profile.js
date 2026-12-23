@@ -3,7 +3,7 @@
 export const PROFILE = {
     name: 'Udeep Chowdary Naripeddi',
     shortName: 'Udeep Chowdary',
-    role: 'AI / ML Engineer',
+    role: 'Software Engineer & Builder',
     email: 'udeepchowdary06@gmail.com',
     github: 'https://github.com/UdeepChowdary',
     githubHandle: 'UdeepChowdary',
