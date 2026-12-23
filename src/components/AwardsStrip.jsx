@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { ArrowUpRight } from 'lucide-react';
 import { useLenis } from 'lenis/react';
 import { awardsData } from '../data/awards';
+import ScrambleText from './ScrambleText';
 import './AwardsStrip.css';
 
 const AwardsStrip = () => {
@@ -27,7 +28,7 @@ const AwardsStrip = () => {
             <div className="awards-inner">
                 <div className="awards-label">
                     <span className="awards-label-dot" aria-hidden="true" />
-                    VERIFIED WINS
+                    <ScrambleText text="VERIFIED WINS" />
                 </div>
 
                 <ul className="awards-list">
@@ -42,6 +43,7 @@ const AwardsStrip = () => {
                             <a
                                 className="award-link"
                                 href={`#project-${award.projectId}`}
+                                data-cursor-label="JUMP"
                                 onClick={(event) => jumpToProject(event, award.projectId)}
                             >
                                 <span className="award-rank">

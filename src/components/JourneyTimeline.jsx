@@ -1,6 +1,7 @@
 import React, { useRef } from 'react';
 import { motion, useScroll } from 'framer-motion';
 import { journeyData } from '../data/journey';
+import SectionHeader from './SectionHeader';
 import './JourneyTimeline.css';
 
 const JourneyTimeline = () => {
@@ -16,18 +17,7 @@ const JourneyTimeline = () => {
     return (
         <section id="journey" className="journey-section">
             <div className="container">
-                <div className="section-header">
-                    <span className="section-number">06</span>
-                    <h2 className="section-title">JOURNEY</h2>
-                    <motion.div
-                        className="section-header-rule"
-                        initial={{ scaleX: 0 }}
-                        whileInView={{ scaleX: 1 }}
-                        viewport={{ once: true, margin: '-60px' }}
-                        transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
-                        style={{ transformOrigin: 'left' }}
-                    />
-                </div>
+                <SectionHeader number="06" title="JOURNEY" />
 
                 <div className="timeline-container" ref={timelineRef}>
                     <div className="timeline-line">

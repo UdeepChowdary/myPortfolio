@@ -16,9 +16,17 @@ describe('About Component', () => {
         render(<About />);
 
         expect(screen.getByText(/CREDENTIALS & CERTIFICATIONS/i)).toBeInTheDocument();
+        expect(screen.getByText(/9\.07 CGPA/i)).toBeInTheDocument();
         expect(screen.getByText('SRM University AP')).toBeInTheDocument();
         expect(screen.getByText('Google AI Professional Certificate')).toBeInTheDocument();
         expect(screen.getByText('Claude 101 & Claude Code 101')).toBeInTheDocument();
         expect(screen.getByText('Google AI Essentials')).toBeInTheDocument();
+    });
+
+    it('renders verified honors dossier cell', () => {
+        render(<About />);
+
+        expect(screen.getByText(/VERIFIED HONORS/i)).toBeInTheDocument();
+        expect(screen.getByText(/IEEE Genesis Hackathon/i)).toBeInTheDocument();
     });
 });

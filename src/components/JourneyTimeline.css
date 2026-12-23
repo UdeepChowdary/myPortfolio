@@ -1,6 +1,6 @@
 .journey-section {
-    padding: 8rem 0;
-    background-color: transparent; /* Changed for X-Ray */
+    padding: 7rem 0;
+    background-color: var(--bg);
 }
 
 .timeline-container {

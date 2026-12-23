@@ -1,34 +1,37 @@
 .approach-section {
-    padding: 8rem 0 0;
+    padding: 6.5rem 0;
     background-color: var(--bg);
     position: relative;
     z-index: 30;
 }
 
-/* ── Three-column step grid ── */
+/* ── 1px Brutalist Three-Column Grid ── */
 .approach-steps {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 0;
+    gap: 1px;
+    background-color: var(--border);
+    border: 1px solid var(--border);
     margin-top: 2rem;
 }
 
 .approach-step {
-    padding: 2.5rem 3rem;
-    border-left: 1px solid var(--border);
+    padding: 2.5rem;
+    background-color: var(--bg);
     display: flex;
     flex-direction: column;
     gap: 1.25rem;
+    transition: background-color 0.2s ease;
 }
 
-.approach-step:first-child {
-    border-left: none;
-    padding-left: 0;
+.approach-step:hover {
+    background-color: var(--surface);
 }
 
 .step-num-row {
     display: flex;
     align-items: center;
+    justify-content: space-between;
     gap: 0.75rem;
 }
 
@@ -53,7 +56,7 @@
 
 .step-title {
     font-family: var(--font-display);
-    font-size: clamp(1.25rem, 2.5vw, 2rem);
+    font-size: clamp(1.35rem, 2.5vw, 2rem);
     text-transform: uppercase;
     color: var(--text);
     line-height: 1;
@@ -67,15 +70,14 @@
     margin: 0;
 }
 
-/* ── CURRENTLY strip ── */
+/* ── Infinite Industrial Telemetry Marquee ── */
 .currently-strip {
     display: flex;
-    align-items: center;
-    gap: 0;
+    align-items: stretch;
     margin-top: 4rem;
-    border-top: 1px solid var(--border);
-    border-bottom: 1px solid var(--border);
+    border: 1px solid var(--border);
     background: var(--surface);
+    overflow: hidden;
 }
 
 .currently-label {
@@ -84,76 +86,93 @@
     gap: 0.625rem;
     font-family: var(--font-mono);
     font-size: 0.7rem;
-    color: var(--red);
+    color: var(--text);
     letter-spacing: 0.12em;
     text-transform: uppercase;
     white-space: nowrap;
-    padding: 1.25rem 2rem;
+    padding: 1.15rem 1.5rem;
+    background: var(--bg);
+    border: none;
     border-right: 1px solid var(--border);
     flex-shrink: 0;
+    cursor: pointer;
+    transition: color 0.18s ease, background-color 0.18s ease;
+}
+
+.currently-label:hover {
+    color: var(--red);
 }
 
 .currently-pulse {
     width: 7px;
     height: 7px;
-    border-radius: 50%;
-    background: #22c55e;
+    border-radius: 0px;
+    background: var(--red);
     flex-shrink: 0;
 }
 
-.currently-items {
+.currently-pulse.is-paused {
+    background: var(--text-muted);
+}
+
+.marquee-viewport {
+    flex: 1;
+    overflow: hidden;
     display: flex;
     align-items: center;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-    padding: 1.25rem 2rem;
+}
+
+.marquee-track {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    white-space: nowrap;
+    padding: 1.15rem 1.5rem;
+    width: max-content;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    @keyframes telemetry-scroll {
+        from { transform: translateX(0); }
+        to   { transform: translateX(-50%); }
+    }
+
+    .marquee-track {
+        animation: telemetry-scroll 26s linear infinite;
+    }
+
+    .currently-strip:hover .marquee-track,
+    .currently-strip.is-paused .marquee-track {
+        animation-play-state: paused;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .marquee-viewport {
+        overflow-x: auto;
+    }
+}
+
+.marquee-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 1.5rem;
     font-family: var(--font-mono);
     font-size: 0.75rem;
     color: var(--text-muted);
-    letter-spacing: 0.04em;
+    letter-spacing: 0.08em;
 }
 
 .currently-sep {
     color: var(--red);
-    opacity: 0.4;
-    flex-shrink: 0;
+    opacity: 0.6;
 }
 
-/* ── Responsive ── */
-@media (max-width: 1099px) {
+@media (max-width: 900px) {
     .approach-steps {
         grid-template-columns: 1fr;
     }
-
     .approach-step {
-        border-left: none;
-        border-top: 1px solid var(--border);
-        padding: 2rem 0;
-    }
-
-    .approach-step:first-child {
-        border-top: none;
-    }
-}
-
-@media (max-width: 767px) {
-    .approach-section {
-        padding-top: 5rem;
-    }
-
-    .currently-strip {
-        flex-direction: column;
-        align-items: flex-start;
-    }
-
-    .currently-label {
-        padding: 1rem 1.5rem;
-        border-right: none;
-        border-bottom: 1px solid var(--border);
-        width: 100%;
-    }
-
-    .currently-items {
-        padding: 1rem 1.5rem;
+        padding: 2rem 1.5rem;
     }
 }

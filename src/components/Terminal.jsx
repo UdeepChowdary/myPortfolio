@@ -525,7 +525,7 @@ import sys
 class Udeep:
     def __init__(self):
         self.name = "Udeep Chowdary Naripeddi"
-        self.role = "AI & Machine Learning Engineer"
+        self.role = "Software Engineer & Builder"
         self.skills = ["Python", "TensorFlow", "PyTorch", "React", "Node.js", "Computer Vision", "RAG"]
     
     def about(self):

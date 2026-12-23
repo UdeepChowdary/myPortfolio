@@ -1,7 +1,14 @@
-import React from 'react';
-import { motion } from 'framer-motion';
+import React, { useEffect, useRef } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useReducedMotion } from 'framer-motion';
 import { PROFILE } from '../data/profile';
+import { awardsData } from '../data/awards';
+import ScrambleText from './ScrambleText';
+import SectionHeader from './SectionHeader';
 import './About.css';
+
+gsap.registerPlugin(ScrollTrigger);
 
 const CREDENTIALS = [
     {
@@ -31,56 +38,54 @@ const CREDENTIALS = [
 ];
 
 const About = () => {
+    const gridRef = useRef(null);
+    const prefersReducedMotion = useReducedMotion();
+
+    useEffect(() => {
+        if (prefersReducedMotion || !gridRef.current) return;
+
+        const ctx = gsap.context(() => {
+            const cells = gridRef.current.querySelectorAll('.bento-cell');
+            gsap.fromTo(
+                cells,
+                { opacity: 0.45, y: 16 },
+                {
+                    opacity: 1,
+                    y: 0,
+                    stagger: 0.08,
+                    duration: 0.5,
+                    ease: 'power3.out',
+                    scrollTrigger: {
+                        trigger: gridRef.current,
+                        start: 'top 86%',
+                        once: true,
+                    },
+                }
+            );
+        }, gridRef);
+
+        return () => ctx.revert();
+    }, [prefersReducedMotion]);
+
     return (
         <section id="about" className="about-section">
             <div className="container">
-                <div className="section-header">
-                    <span className="section-number">04</span>
-                    <h2 className="section-title">ABOUT</h2>
-                    <motion.div
-                        className="section-header-rule"
-                        initial={{ scaleX: 0 }}
-                        whileInView={{ scaleX: 1 }}
-                        viewport={{ once: true, margin: '-60px' }}
-                        transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
-                        style={{ transformOrigin: 'left' }}
-                    />
-                </div>
-
-                <div className="grid-12">
-                    <motion.div
-                        className="about-statement-col"
-                        initial={{ opacity: 0, y: 18 }}
-                        whileInView={{ opacity: 1, y: 0 }}
-                        viewport={{ once: true, margin: '-80px' }}
-                        transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-                    >
-                        <h3 className="about-statement">
-                            I build intelligent systems where machine learning meets practical software engineering.
-                        </h3>
-                    </motion.div>
-                    <motion.div
-                        className="about-text-col"
-                        initial={{ opacity: 0, y: 18 }}
-                        whileInView={{ opacity: 1, y: 0 }}
-                        viewport={{ once: true, margin: '-80px' }}
-                        transition={{ duration: 0.6, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
-                    >
-                        <p className="about-paragraph">
-                            I am an Applied AI Engineer and Computer Science undergraduate at SRM University AP. 
-                            My focus lies in building scalable, real-time AI systems—ranging from autonomous AIOps 
-                            engines capable of predictive anomaly detection to sophisticated learning support platforms 
-                            that analyze emotional telemetry.
+                <div ref={gridRef} className="about-bento-shell">
+                    <div className="about-dossier-header">
+                        <SectionHeader number="04" title="ABOUT" className="about-section-header" />
+                        <p className="about-lead">
+                            I build intelligent systems where machine learning meets practical software engineering — deterministic, benchmarked, and shipped to production.
                         </p>
-                        <p className="about-paragraph">
-                            With a strong foundation in Deep Learning, Computer Vision, and RAG architectures, 
-                            I bridge the gap between advanced research models and production-ready web applications. 
-                            I deliver robust full-stack solutions using Python, React, Next.js, and modern cloud infrastructures, 
-                            ensuring intelligent technologies are both accessible and highly performant.
-                        </p>
+                    </div>
 
-                        <div className="about-achievements">
-                            <span className="about-achievements-label">CREDENTIALS &amp; CERTIFICATIONS</span>
+                    <div className="about-bottom-2col">
+                        <article className="bento-cell">
+                            <div className="bento-cell-head">
+                                <span className="about-achievements-label">
+                                    <ScrambleText text="CREDENTIALS & CERTIFICATIONS" />
+                                </span>
+                                <span className="bento-crosshair" aria-hidden="true">+</span>
+                            </div>
                             <ul className="about-achievements-list">
                                 {CREDENTIALS.map((cred) => (
                                     <li key={cred.id} className="about-achievement">
@@ -91,8 +96,33 @@ const About = () => {
                                     </li>
                                 ))}
                             </ul>
-                        </div>
-                    </motion.div>
+                        </article>
+
+                        <article className="bento-cell">
+                            <div className="bento-cell-head">
+                                <span className="about-achievements-label">
+                                    <ScrambleText text="VERIFIED HONORS" />
+                                </span>
+                                <span className="bento-crosshair" aria-hidden="true">+</span>
+                            </div>
+                            <ul className="about-achievements-list">
+                                {awardsData.map((award) => (
+                                    <li key={award.id} className="about-achievement">
+                                        <span className="about-achievement-rank">{award.rank} · {award.year}</span>
+                                        <span className="about-achievement-name">
+                                            {award.competition} <span className="about-achievement-project">— {award.project}</span>
+                                        </span>
+                                    </li>
+                                ))}
+                                <li className="about-achievement">
+                                    <span className="about-achievement-rank">4th Runner-Up · 2025</span>
+                                    <span className="about-achievement-name">
+                                        Hack MSC 2.0 <span className="about-achievement-project">— IoT Mining Safety</span>
+                                    </span>
+                                </li>
+                            </ul>
+                        </article>
+                    </div>
                 </div>
             </div>
         </section>

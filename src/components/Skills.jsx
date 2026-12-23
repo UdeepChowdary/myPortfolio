@@ -1,6 +1,8 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { ArrowUpRight } from 'lucide-react';
+import ScrambleText from './ScrambleText';
+import SectionHeader from './SectionHeader';
 import './Skills.css';
 
 const DISCIPLINES = [
@@ -8,15 +10,15 @@ const DISCIPLINES = [
         number: '01',
         category: 'AI & INTELLIGENT SYSTEMS',
         headline: 'Computer Vision, RAG & Predictive Models',
-        proof: 'Validated in DevPilot AI, Derm.AI (2nd Runner-Up) & Emotion Support Engine',
+        proof: 'Validated in MedLens, DevPilot AI v4, Derm.AI (2nd Runner-Up) & MindLearn AI',
         skills: [
             { name: 'Gemini API', role: 'Multimodal Agents & Vision', highlight: true },
             { name: 'Claude Code & LLMs', role: 'Prompt & Agentic Workflows', highlight: true },
-            { name: 'TensorFlow.js', role: 'Client-Side Neural Graphs', highlight: false },
-            { name: 'Computer Vision', role: 'OpenCV & Preprocessing', highlight: false },
-            { name: 'RAG & Vector Search', role: 'Retrieval Augmented Gen', highlight: true },
-            { name: 'NLP & spaCy', role: 'TF-IDF & Text Analytics', highlight: false },
-            { name: 'BiLSTM + BERT', role: 'Hybrid NLP Pipelines', highlight: false },
+            { name: 'ONNX Runtime & OpenCV', role: 'Spatial OCR & Local Ensembles', highlight: true },
+            { name: 'Computer Vision', role: 'CLAHE, Tesseract & TTA Pipelines', highlight: false },
+            { name: 'RAG & Vector Search', role: 'BM25 + Provenance Grounding', highlight: true },
+            { name: 'PyTorch & Transformers', role: 'BiLSTM, BERT & Affective NLP', highlight: false },
+            { name: 'Python AST & spaCy', role: 'Static Complexity & ATS Parsing', highlight: false },
             { name: 'Scikit-Learn', role: 'Predictive Classifiers', highlight: false }
         ]
     },
@@ -24,15 +26,15 @@ const DISCIPLINES = [
         number: '02',
         category: 'FULL-STACK PLATFORMS',
         headline: 'High-Throughput Web & Reactive Systems',
-        proof: 'Engineered in DevPilot AI, CampusHub & AlgoViz Studio (60 FPS Engine)',
+        proof: 'Engineered in MedLens, DevPilot AI, CampusHub & AlgoViz Studio',
         skills: [
-            { name: 'React 19 & Next.js', role: 'Modern Component Systems', highlight: true },
-            { name: 'Python', role: 'FastAPI & Streamlit Backends', highlight: true },
-            { name: 'Node.js & Express', role: 'RESTful Microservices', highlight: false },
-            { name: 'Firebase & Firestore', role: 'Auth & Real-Time Sync', highlight: false },
-            { name: 'Tailwind CSS', role: 'Responsive Design Tokens', highlight: false },
-            { name: 'Framer Motion', role: 'Editorial Physics & Motion', highlight: false },
-            { name: 'Vite & Web APIs', role: 'Low-Latency Bundling', highlight: false }
+            { name: 'React 19 & Next.js', role: 'Next 15/16 App Router Systems', highlight: true },
+            { name: 'Python', role: 'FastAPI, Pydantic v2 & Streamlit', highlight: true },
+            { name: 'TypeScript', role: 'Type-Safe Client & Schemas', highlight: false },
+            { name: 'PostgreSQL & MongoDB', role: 'Relational & NoSQL Clinical KBs', highlight: false },
+            { name: 'Firebase & Firestore', role: 'Auth, Storage & Real-Time Sync', highlight: false },
+            { name: 'Tailwind CSS', role: 'Responsive Design Systems', highlight: false },
+            { name: 'Vite & Framer Motion', role: 'Low-Latency Bundling & Physics', highlight: false }
         ]
     },
     {
@@ -56,22 +58,13 @@ const Skills = () => {
         <section id="skills" className="skills-section">
             <div className="container">
                 {/* 05 SECTION HEADER */}
-                <div className="section-header">
-                    <span className="section-number">05</span>
-                    <h2 className="section-title">CAPABILITIES</h2>
-                    <motion.div
-                        className="section-header-rule"
-                        initial={{ scaleX: 0 }}
-                        whileInView={{ scaleX: 1 }}
-                        viewport={{ once: true, margin: '-60px' }}
-                        transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
-                        style={{ transformOrigin: 'left' }}
-                    />
-                </div>
+                <SectionHeader number="05" title="CAPABILITIES" />
 
                 {/* ARCHITECTURAL META BAR */}
                 <div className="skills-meta-bar">
-                    <span className="skills-meta-tag">[ SPEC SHEET // 2026 ]</span>
+                    <span className="skills-meta-tag">
+                        <ScrambleText text="[ SPEC SHEET // 2026 ]" />
+                    </span>
                     <span className="skills-meta-center">APPLIED MACHINE LEARNING &amp; PRODUCTION RUNTIMES</span>
                     <span className="skills-meta-status">
                         <span className="skills-meta-dot" /> VERIFIED STACK
@@ -107,22 +100,26 @@ const Skills = () => {
                                 <h3 className="discipline-headline">{discipline.headline}</h3>
                                 
                                 <div className="skills-grid">
-                                    {discipline.skills.map((skill, sIdx) => (
-                                        <motion.div 
-                                            key={sIdx} 
-                                            className={`skill-cell ${skill.highlight ? 'skill-cell--highlight' : ''}`}
-                                            initial={{ opacity: 0, y: 10 }}
-                                            whileInView={{ opacity: 1, y: 0 }}
-                                            viewport={{ once: true, margin: '-40px' }}
-                                            transition={{ duration: 0.35, delay: Math.min(sIdx * 0.04, 0.25) }}
-                                        >
-                                            <div className="skill-cell-top">
-                                                <span className="skill-name">{skill.name}</span>
-                                                <ArrowUpRight size={13} className="skill-arrow" />
-                                            </div>
-                                            <span className="skill-role">{skill.role}</span>
-                                        </motion.div>
-                                    ))}
+                                    {discipline.skills.map((skill, sIdx) => {
+                                        const remainder = discipline.skills.length % 3;
+                                        const spanWide = (remainder === 2 && sIdx === 0) || (remainder === 1 && (sIdx === 0 || sIdx === 1));
+                                        return (
+                                            <motion.div 
+                                                key={sIdx} 
+                                                className={`skill-cell ${skill.highlight ? 'skill-cell--highlight' : ''} ${spanWide ? 'skill-cell--wide' : ''}`}
+                                                initial={{ opacity: 0, y: 10 }}
+                                                whileInView={{ opacity: 1, y: 0 }}
+                                                viewport={{ once: true, amount: 0.1 }}
+                                                transition={{ duration: 0.35, delay: Math.min(sIdx * 0.04, 0.25) }}
+                                            >
+                                                <div className="skill-cell-top">
+                                                    <span className="skill-name">{skill.name}</span>
+                                                    <ArrowUpRight size={13} className="skill-arrow" />
+                                                </div>
+                                                <span className="skill-role">{skill.role}</span>
+                                            </motion.div>
+                                        );
+                                    })}
                                 </div>
                             </div>
                         </motion.div>

@@ -4,6 +4,7 @@ import { ArrowUpRight, Check, Copy, Eye, Send } from 'lucide-react';
 import { PROFILE } from '../data/profile';
 import HireMeModal from './HireMeModal';
 import ResumeModal from './ResumeModal';
+import SectionHeader from './SectionHeader';
 import './Contact.css';
 
 const HEADING_LINES = [
@@ -47,18 +48,12 @@ const Contact = () => {
         <section id="contact" className="contact-section">
             <div className="container contact-container">
                 <div className="contact-main">
-                    <div className="section-header contact-section-header">
-                        <span className="section-number">08</span>
-                        <h2 className="sr-only">CONTACT</h2>
-                        <motion.div
-                            className="section-header-rule"
-                            initial={{ scaleX: 0 }}
-                            whileInView={{ scaleX: 1 }}
-                            viewport={{ once: true, amount: 0.1 }}
-                            transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
-                            style={{ transformOrigin: 'left' }}
-                        />
-                    </div>
+                    <SectionHeader
+                        number="08"
+                        title="CONTACT"
+                        srOnlyTitle
+                        className="contact-section-header"
+                    />
 
                     <motion.h2
                         className="contact-heading"

@@ -4,6 +4,7 @@ import { GitHubCalendar } from 'react-github-calendar';
 import { Github, ExternalLink, GitCommit } from 'lucide-react';
 import { PROFILE } from '../data/profile';
 import { useTheme } from '../hooks/useTheme';
+import SectionHeader from './SectionHeader';
 import './GithubStats.css';
 
 const GithubStats = () => {
@@ -19,18 +20,7 @@ const GithubStats = () => {
         <section id="github" className="github-section">
             <div className="container">
                 {/* 07 SECTION HEADER */}
-                <div className="section-header">
-                    <span className="section-number">07</span>
-                    <h2 className="section-title">GITHUB HEATMAP</h2>
-                    <motion.div
-                        className="section-header-rule"
-                        initial={{ scaleX: 0 }}
-                        whileInView={{ scaleX: 1 }}
-                        viewport={{ once: true, margin: '-60px' }}
-                        transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
-                        style={{ transformOrigin: 'left' }}
-                    />
-                </div>
+                <SectionHeader number="07" title="GITHUB HEATMAP" />
 
                 {/* EDITORIAL ACTIVITY DOSSIER */}
                 <motion.div
