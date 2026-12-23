@@ -1,71 +1,104 @@
 /* ═══════════════════════════════════════════════
-   PROJECTS — Stacking Scroll Reel
+   PROJECTS — 3D Cylindrical Showcase Carousel
    ═══════════════════════════════════════════════ */
 
 .projects-section {
-    background-color: transparent; /* Transparent for Neural X-Ray background */
-    position: relative;
-    /* Create the scroll runway for the last card, but pull the next section up to cover it and avoid empty space */
-    padding-bottom: 0;
-    margin-bottom: -70vh;
-}
-
-/* ── Pinned section header ── */
-.projects-header {
-    position: sticky;
-    top: var(--nav-height);
-    z-index: 20;
     background-color: var(--bg);
+    position: relative;
+    border-top: 1px solid var(--border);
     border-bottom: 1px solid var(--border);
-    will-change: opacity, transform;
+    overflow: hidden;
 }
 
-.projects-header-inner {
+.projects-pin-viewport {
+    padding: 2.75rem 0 2.75rem;
+    background-color: transparent;
+}
+
+.projects-header-bar {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 2rem;
-    max-width: 1400px;
-    width: 100%;
-    margin: 0 auto;
+    gap: 2rem;
+    margin-bottom: 0.75rem;
+    flex-wrap: wrap;
 }
 
 .projects-section-header {
-    margin-bottom: 0;   /* override global section-header margin */
+    margin-bottom: 0;
     flex: 1;
+    min-width: 240px;
 }
 
-/* ── Progress indicator ── */
 .projects-progress {
     display: flex;
     align-items: center;
-    gap: 1.25rem;
+    gap: 0.9rem;
     flex-shrink: 0;
+    flex-wrap: wrap;
+}
+
+.autoscroll-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 44px;
+    padding: 0 0.95rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--red);
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: border-color 0.18s ease, color 0.18s ease, background-color 0.18s ease;
+}
+
+.autoscroll-toggle.is-paused {
+    color: var(--text-muted);
+}
+
+:root[data-theme="light"] .autoscroll-toggle {
+    background: #ffffff;
+    border-color: var(--border);
+    color: var(--red);
+}
+
+:root[data-theme="light"] .autoscroll-toggle.is-paused {
+    color: var(--text);
+}
+
+.autoscroll-toggle:hover {
+    border-color: var(--red);
+    color: var(--text);
 }
 
 .progress-count {
     font-family: var(--font-mono);
-    font-size: 0.875rem;
+    font-size: 0.8125rem;
     color: var(--text-muted);
-    letter-spacing: 0.05em;
-    min-width: 4rem;
+    letter-spacing: 0.06em;
+    min-width: 3.75rem;
     text-align: right;
 }
 
 .progress-ticks {
     display: flex;
-    gap: 6px;
+    gap: 5px;
     align-items: center;
 }
 
 .progress-tick {
-    width: 20px;
-    height: 4px;
+    width: 18px;
+    height: 5px;
     padding: 0;
     border: none;
+    border-radius: 999px;
     background: var(--border);
     cursor: pointer;
-    transition: width 0.3s ease, background 0.3s ease;
+    transition: width 0.25s ease, background-color 0.25s ease;
 }
 
 .progress-tick:hover {
@@ -73,122 +106,525 @@
 }
 
 .progress-tick.active {
-    width: 36px;
+    width: 32px;
     background: var(--red);
 }
 
-/* ── Card area ── */
-.project-cards-wrap {
-    max-width: 1400px;
-    width: 100%;
-    margin: 0 auto;
-    padding: 4rem 2rem 1px; /* 1px padding prevents margin collapse so the last card's margin-bottom creates the runway */
-    position: relative;
-    z-index: 10;
+.progress-arrows {
+    display: flex;
+    gap: 6px;
 }
 
-.project-card-container {
-    position: sticky;
-    height: 75vh;
-    min-height: 500px;
-    /* Create the scrollable track distance between cards so each card including the last stacks */
-    margin-bottom: 70vh; 
-}
-
-.project-card-inner {
-    display: grid;
-    grid-template-columns: 5fr 7fr;
-    gap: 4rem;
-    height: 100%;
+.progress-arrow-btn {
+    width: 44px;
+    height: 44px;
+    display: flex;
     align-items: center;
-    background-color: var(--bg);
+    justify-content: center;
+    background: var(--surface);
     border: 1px solid var(--border);
-    padding: 3rem;
-    /* Strict editorial edges */
-    border-radius: 0px; 
-    /* Crisp editorial offset border instead of blurry shadow */
-    box-shadow: 0 -1px 0 var(--border), 6px 6px 0 var(--surface-2);
-    will-change: transform, opacity;
+    border-radius: 10px;
+    color: var(--text);
+    cursor: pointer;
+    transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
 }
 
-[data-theme="light"] .project-card-inner {
-    box-shadow: 0 -1px 0 var(--border), 6px 6px 0 var(--surface-2);
+.progress-arrow-btn:hover:not(:disabled) {
+    background: var(--red);
+    border-color: var(--red);
+    color: #ffffff;
 }
 
-/* Text column */
-.pc-left {
+/* ── 3D Cylinder Stage ── */
+.projects-cylinder-stage {
+    position: relative;
+    width: 100%;
+    height: 605px;
+    margin-top: -0.75rem;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding-top: 0.75rem;
+    perspective-origin: 50% 42%;
+    overflow: hidden;
+    cursor: grab;
+    user-select: none;
+    touch-action: pan-y;
+    outline: none;
+}
+
+/* Soft studio spotlight directly behind the active front card */
+.cylinder-stage-glow {
+    position: absolute;
+    top: 44%;
+    left: 50%;
+    width: min(720px, 76vw);
+    height: 460px;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(
+        ellipse at center,
+        color-mix(in srgb, var(--red) 11%, transparent) 0%,
+        color-mix(in srgb, var(--red) 4%, transparent) 38%,
+        transparent 72%
+    );
+    filter: blur(24px);
+    pointer-events: none;
+    z-index: 0;
+}
+
+:root[data-theme="light"] .cylinder-stage-glow {
+    background: radial-gradient(
+        ellipse at center,
+        color-mix(in srgb, var(--red) 7%, transparent) 0%,
+        rgba(20, 20, 22, 0.03) 44%,
+        transparent 72%
+    );
+}
+
+/* Grounded elliptical floor contact shadow beneath the front card */
+.cylinder-stage-floor-shadow {
+    position: absolute;
+    bottom: 22px;
+    left: 50%;
+    width: min(560px, 72vw);
+    height: 48px;
+    transform: translateX(-50%);
+    background: radial-gradient(
+        ellipse at center,
+        rgba(0, 0, 0, 0.55) 0%,
+        rgba(0, 0, 0, 0.18) 45%,
+        transparent 76%
+    );
+    filter: blur(10px);
+    pointer-events: none;
+    z-index: 0;
+}
+
+:root[data-theme="light"] .cylinder-stage-floor-shadow {
+    background: radial-gradient(
+        ellipse at center,
+        rgba(20, 20, 22, 0.14) 0%,
+        rgba(20, 20, 22, 0.05) 48%,
+        transparent 76%
+    );
+}
+
+/* Atmospheric horizon fades on left/right stage edges */
+.cylinder-edge-fade {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: clamp(48px, 12vw, 180px);
+    pointer-events: none;
+    z-index: 120;
+}
+
+.cylinder-edge-fade-left {
+    left: 0;
+    background: linear-gradient(to right, var(--bg) 0%, transparent 100%);
+}
+
+.cylinder-edge-fade-right {
+    right: 0;
+    background: linear-gradient(to left, var(--bg) 0%, transparent 100%);
+}
+
+.projects-cylinder-stage.is-dragging {
+    cursor: grabbing;
+}
+
+.projects-cylinder-stage:focus-visible {
+    outline: 2px solid var(--red);
+    outline-offset: -4px;
+}
+
+.projects-cylinder-ring {
+    position: relative;
+    height: 505px;
+    transform-style: preserve-3d;
+    will-change: transform;
+    z-index: 2;
+}
+
+/* Sculptural dual-track 3D turntable ring beneath the cylinder cards */
+.cylinder-orbital-ring {
+    position: absolute;
+    left: 50%;
+    top: calc(100% + 14px);
+    width: 1080px;
+    height: 1080px;
+    transform: translate(-50%, -50%) rotateX(90deg);
+    border-radius: 50%;
+    border: 1.5px solid color-mix(in srgb, var(--red) 48%, var(--border));
+    background: radial-gradient(
+        circle at center,
+        transparent 56%,
+        color-mix(in srgb, var(--red) 7%, transparent) 66%,
+        color-mix(in srgb, var(--border) 18%, transparent) 69%,
+        transparent 72%
+    );
+    box-shadow:
+        0 0 0 18px color-mix(in srgb, var(--border) 14%, transparent),
+        0 0 42px color-mix(in srgb, var(--red) 16%, transparent),
+        inset 0 0 0 22px color-mix(in srgb, var(--border) 12%, transparent);
+    pointer-events: none;
+    transform-style: preserve-3d;
+}
+
+:root[data-theme="light"] .cylinder-orbital-ring {
+    border-color: color-mix(in srgb, var(--red) 35%, var(--border));
+    background: radial-gradient(
+        circle at center,
+        transparent 56%,
+        color-mix(in srgb, var(--red) 4%, transparent) 66%,
+        rgba(20, 20, 22, 0.05) 69%,
+        transparent 72%
+    );
+    box-shadow:
+        0 0 0 18px rgba(20, 20, 22, 0.04),
+        inset 0 0 0 22px rgba(20, 20, 22, 0.03);
+}
+
+/* ── Contoured Rounded 3D Glass-Metal Card Slab (10px CNC bezel) ── */
+.project-hcard.cylinder-card {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 505px;
+    background: transparent;
+    border: none;
+    border-radius: 20px;
+    overflow: visible;
+    transform-style: preserve-3d;
+    transform-origin: center center;
+    will-change: transform;
+    --card-opacity: 1;
+    --card-filter: none;
+    --card-sheen-x: 50%;
+    --card-sheen-y: 18%;
+}
+
+/* Nested interactive rig matching Hero portrait's magnetic 3D tilt + parallax */
+.cylinder-card-rig {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    transform: translate3d(var(--hx, 0px), var(--hy, 0px), var(--hz, 0px)) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+    will-change: transform;
+}
+
+.project-hcard.cylinder-card:hover .cylinder-card-rig {
+    transition: transform 0.1s ease-out;
+}
+
+.cylinder-card-front {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(
+        165deg,
+        color-mix(in srgb, var(--surface-2) 60%, var(--surface)) 0%,
+        var(--surface) 48%,
+        color-mix(in srgb, var(--bg) 35%, var(--surface)) 100%
+    );
+    border: 1px solid color-mix(in srgb, #ffffff 10%, var(--border));
+    border-radius: 20px;
+    overflow: hidden;
     display: flex;
     flex-direction: column;
-    gap: 1.5rem;
+    transform: translateZ(0px);
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    opacity: var(--card-opacity);
+    filter: var(--card-filter);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.14),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.45),
+        0 26px 56px -24px rgba(0, 0, 0, 0.78);
+    transition: border-color 0.25s ease, box-shadow 0.28s ease;
+}
+
+:root[data-theme="light"] .cylinder-card-front {
+    background: linear-gradient(165deg, #ffffff 0%, #faf9f6 55%, #f1eee8 100%);
+    border-color: color-mix(in srgb, #141416 12%, var(--border));
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.95),
+        inset 0 -1px 0 rgba(20, 20, 22, 0.08),
+        0 22px 48px -22px rgba(20, 20, 22, 0.16);
+}
+
+.project-hcard.cylinder-card[data-front="true"] .cylinder-card-front {
+    border-color: color-mix(in srgb, var(--red) 55%, var(--border));
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.2),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.5),
+        0 0 0 1px color-mix(in srgb, var(--red) 18%, transparent),
+        0 34px 72px -22px rgba(0, 0, 0, 0.88),
+        0 18px 44px -26px color-mix(in srgb, var(--red) 28%, transparent);
+}
+
+:root[data-theme="light"] .project-hcard.cylinder-card[data-front="true"] .cylinder-card-front {
+    box-shadow:
+        inset 0 1px 0 #ffffff,
+        inset 0 -1px 0 rgba(20, 20, 22, 0.08),
+        0 0 0 1px color-mix(in srgb, var(--red) 14%, transparent),
+        0 30px 60px -24px rgba(20, 20, 22, 0.24);
+}
+
+.project-hcard.cylinder-card:hover .cylinder-card-front {
+    border-color: var(--red);
+}
+
+/* Angle-reactive soft glass specular sheen gliding across the card face */
+.cylinder-card-sheen {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 4;
+    border-radius: 20px;
+    background: radial-gradient(
+        ellipse 60% 75% at var(--card-sheen-x) var(--card-sheen-y, 18%),
+        rgba(255, 255, 255, 0.09) 0%,
+        rgba(255, 255, 255, 0.02) 38%,
+        transparent 72%
+    );
+    mix-blend-mode: screen;
+}
+
+:root[data-theme="light"] .cylinder-card-sheen {
+    background: radial-gradient(
+        ellipse 60% 75% at var(--card-sheen-x) var(--card-sheen-y, 18%),
+        rgba(255, 255, 255, 0.55) 0%,
+        rgba(255, 255, 255, 0.14) 40%,
+        transparent 72%
+    );
+    mix-blend-mode: soft-light;
+}
+
+/* Contoured rounded extrusion layers — follow the exact 20px radius at every corner */
+.cylinder-layer {
+    position: absolute;
+    inset: 0;
+    border-radius: 20px;
+    pointer-events: none;
+    opacity: var(--card-opacity);
+    filter: var(--card-filter);
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+}
+
+.cylinder-layer-1 {
+    transform: translateZ(-2.5px);
+    background: #23232a;
+    border: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+.cylinder-layer-2 {
+    transform: translateZ(-5.2px);
+    background: color-mix(in srgb, var(--red) 28%, #1d1d24);
+    border: 1px solid color-mix(in srgb, var(--red) 42%, #2a2a33);
+}
+
+.cylinder-layer-3 {
+    transform: translateZ(-8px);
+    background: #141419;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+/* Light Mode contoured stone/aluminum layers */
+:root[data-theme="light"] .cylinder-layer-1 {
+    background: #e7e4dc;
+    border-color: rgba(20, 20, 22, 0.1);
+}
+
+:root[data-theme="light"] .cylinder-layer-2 {
+    background: color-mix(in srgb, var(--red) 18%, #d8d4cb);
+    border-color: color-mix(in srgb, var(--red) 30%, #c8c3b9);
+}
+
+:root[data-theme="light"] .cylinder-layer-3 {
+    background: #c6c1b7;
+    border-color: rgba(20, 20, 22, 0.12);
+}
+
+/* Matte solid backplate (10px behind front face) */
+.cylinder-card-back {
+    position: absolute;
+    inset: 0;
+    border-radius: 20px;
+    transform: rotateY(180deg) translateZ(10px);
+    background: linear-gradient(145deg, #16161b 0%, #0e0e12 100%);
+    border: 1px solid var(--border);
+    opacity: var(--card-opacity);
+    filter: var(--card-filter);
+    pointer-events: none;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+}
+
+:root[data-theme="light"] .cylinder-card-back {
+    background: linear-gradient(145deg, #e7e4dc 0%, #d2cec5 100%);
+}
+
+/* Nested 16:10 Media Window (zero vertical slicing) */
+.pc-img-frame {
+    margin: 0.65rem 0.65rem 0;
+    aspect-ratio: 16 / 10;
+    flex-shrink: 0;
+    border-radius: 13px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+    background: var(--bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.pc-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    display: block;
+    transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.project-hcard:hover .pc-img {
+    transform: scale(1.03);
+}
+
+.pc-img-placeholder {
+    width: 100%;
+    height: 100%;
+    background: var(--surface-2);
+}
+
+.hcard-body {
+    padding: 0.85rem 1.15rem 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    flex: 1;
+    min-height: 0;
 }
 
 .pc-meta-row {
     display: flex;
     align-items: center;
-    gap: 1rem;
     flex-wrap: wrap;
+    gap: 0.4rem;
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    letter-spacing: 0.04em;
+    line-height: 1.2;
 }
 
 .pc-num {
-    font-family: var(--font-mono);
-    font-size: 1rem;
+    font-weight: 600;
     color: var(--red);
-    letter-spacing: 0.1em;
+}
+
+.pc-meta-sep {
+    color: var(--border);
 }
 
 .pc-award {
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
     color: var(--text-muted);
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-    border-left: 1px solid var(--border);
-    padding-left: 1rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.hcard-headings {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
 }
 
 .pc-title {
-    font-family: var(--font-display);
-    font-size: clamp(2rem, 4vw, 3.5rem);
-    line-height: 1;
-    text-transform: uppercase;
+    font-family: var(--font-body);
+    font-size: clamp(1.18rem, 1.5vw, 1.38rem);
+    font-weight: 700;
+    letter-spacing: -0.025em;
     color: var(--text);
+    line-height: 1.15;
     margin: 0;
 }
 
 .pc-tagline {
-    font-family: var(--font-mono);
-    font-size: 1rem;
-    color: var(--red);
+    font-family: var(--font-body);
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    line-height: 1.3;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin: 0;
 }
 
 .pc-desc {
-    font-size: 1rem;
+    font-size: 0.785rem;
     color: var(--text-muted);
-    line-height: 1.65;
-    max-width: 480px;
+    line-height: 1.45;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    margin: 0;
 }
 
 .pc-tags {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem;
+    gap: 0.32rem;
 }
 
 .pc-tag {
     font-family: var(--font-mono);
-    font-size: 0.75rem;
+    font-size: 0.62rem;
     color: var(--text-muted);
+    background: var(--bg);
     border: 1px solid var(--border);
-    padding: 0.25rem 0.75rem;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
+    border-radius: 6px;
+    padding: 0.16rem 0.48rem;
+    letter-spacing: 0.02em;
 }
 
 .pc-links {
     display: flex;
-    gap: 1rem;
-    flex-wrap: wrap;
-    margin-top: 1rem;
+    gap: 0.45rem;
+    flex-wrap: nowrap;
+    margin-top: auto;
+    padding-top: 0.3rem;
+}
+
+.pc-links .btn {
+    min-height: 36px;
+    padding: 0.42rem 0.72rem;
+    font-size: 0.67rem;
+    gap: 0.38rem;
+    border-radius: 9px;
+    white-space: nowrap;
+}
+
+.pc-links .btn-outline {
+    color: var(--text);
+    border-color: var(--border);
+}
+
+:root[data-theme="light"] .pc-links .btn-outline {
+    background: var(--surface);
+    color: var(--text);
+    border-color: var(--border);
+}
+
+:root[data-theme="light"] .pc-links .btn-outline:hover {
+    background: var(--surface-2);
+    border-color: var(--text);
+    color: var(--text);
 }
 
 .pc-btn-arch {
@@ -201,120 +637,78 @@
     color: var(--red);
 }
 
-/* Image column — Thumbnails completely visible without cropping */
-.pc-right {
+.cylinder-hint {
     display: flex;
-    flex-direction: column;
-    gap: 1rem;
-    height: 100%;
     justify-content: center;
-}
-
-.pc-img-frame {
-    width: 100%;
-    aspect-ratio: 16 / 9;
-    border: 1px solid var(--border);
-    overflow: hidden;
-    background: var(--surface);
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.pc-img {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    display: block;
-    transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.project-card-inner:hover .pc-img {
-    transform: scale(1.03);
-}
-
-.pc-img-placeholder {
-    width: 100%;
-    height: 100%;
-    background: var(--surface-2);
-}
-
-.pc-metrics {
+    margin-top: 0.75rem;
     font-family: var(--font-mono);
-    font-size: 0.75rem;
+    font-size: 0.65rem;
+    letter-spacing: 0.12em;
     color: var(--text-muted);
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
+    opacity: 0.75;
+    pointer-events: none;
+    white-space: nowrap;
 }
 
-/* ═══════════════════════════════════════════════
-   MOBILE / TABLET — Stack disabled (Static flow)
-   ═══════════════════════════════════════════════ */
-@media (max-width: 1024px) {
-    .projects-section {
-        padding-bottom: 0;
-        margin-bottom: 0;
+/* ── Tablet & Mobile ── */
+@media (max-width: 1023px) {
+    .projects-cylinder-stage {
+        height: 515px;
     }
 
-    .projects-header {
-        position: static;
-        border-bottom: none;
-        box-shadow: none;
-        opacity: 1 !important;
-        transform: none !important;
-    }
-    
-    .projects-header-inner {
-        padding: 4rem 2rem 2rem;
-        flex-wrap: wrap;
-        gap: 1.5rem;
-        border-bottom: 1px solid var(--border);
-    }
-
-    .project-cards-wrap {
-        padding-top: 2rem;
-    }
-
-    .project-card-container {
-        position: static;
-        height: auto;
-        min-height: 0;
-        margin-bottom: 0;
-        padding: 3rem 0;
-        border-bottom: 1px solid var(--border);
-    }
-    
-    .project-card-container:last-child {
-        border-bottom: none;
-    }
-
-    .project-card-inner {
-        grid-template-columns: 1fr;
-        gap: 2.5rem;
-        padding: 0;
-        border: none;
-        box-shadow: none !important;
-        transform: none !important;
-        opacity: 1 !important;
-        background: transparent;
-    }
-
-    [data-theme="light"] .project-card-inner {
-        box-shadow: none;
+    .projects-cylinder-ring,
+    .project-hcard.cylinder-card {
+        height: 472px;
     }
 }
 
-@media (max-width: 767px) {
-    .projects-header-inner {
-        padding: 3rem 1.5rem 1.5rem;
+@media (max-width: 640px) {
+    .projects-pin-viewport {
+        padding: 2.5rem 0 2.75rem;
     }
 
-    .project-cards-wrap {
-        padding: 0 1.5rem;
+    .projects-header-bar {
+        gap: 1rem;
+        margin-bottom: 1rem;
+    }
+
+    .projects-progress {
+        width: 100%;
+        justify-content: space-between;
+        gap: 0.5rem;
     }
 
     .progress-ticks {
         display: none;
+    }
+
+    .cylinder-edge-fade {
+        width: 14px;
+    }
+
+    .projects-cylinder-stage {
+        height: 485px;
+        padding-top: 1rem;
+        margin-top: 0;
+    }
+
+    .projects-cylinder-ring,
+    .project-hcard.cylinder-card {
+        height: 440px;
+    }
+
+    .hcard-body {
+        padding: 0.75rem 0.95rem 0.9rem;
+        gap: 0.42rem;
+    }
+
+    .pc-links {
+        flex-wrap: wrap;
+    }
+
+    .pc-links .btn {
+        min-height: 34px;
+        padding: 0.36rem 0.6rem;
+        font-size: 0.62rem;
     }
 }

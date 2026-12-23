@@ -6,50 +6,70 @@ import ArchitectureModal from './ArchitectureModal';
 import { projectsData } from '../data/projects';
 
 describe('Projects Component and Architecture Deep-Dive Modal', () => {
-    it('renders the selected work section header and architecture buttons for all projects', () => {
+    it('renders the selected work section header and architecture buttons for all ordered projects', () => {
         render(<Projects />);
 
         expect(screen.getByRole('heading', { name: /SELECTED WORK/i })).toBeInTheDocument();
-        expect(screen.getByText(/01 \/ 06/i)).toBeInTheDocument();
+        expect(screen.getByText(/01 \/ 07/i)).toBeInTheDocument();
+        expect(projectsData[0].id).toBe('medlens');
+        expect(projectsData[1].id).toBe('devpilot-ai');
+        expect(projectsData[2].id).toBe('campushub');
 
         const archButtons = screen.getAllByRole('button', { name: /ARCHITECTURE/i });
         expect(archButtons).toHaveLength(projectsData.length);
     });
 
-    it('opens ArchitectureModal when an ARCHITECTURE button is clicked and displays specs and pipeline', () => {
+    it('toggles project autoscroll between active and paused states', () => {
+        render(<Projects />);
+
+        const toggleBtn = screen.getByRole('button', { name: /pause project autoscroll/i });
+        expect(toggleBtn).toHaveTextContent(/AUTO \/\/ ON/i);
+
+        fireEvent.click(toggleBtn);
+        expect(screen.getByRole('button', { name: /resume project autoscroll/i })).toHaveTextContent(/AUTO \/\/ PAUSED/i);
+    });
+
+    it('tracks project card hover without blocking when only section background is hovered', () => {
+        const { container } = render(<Projects />);
+        const section = container.querySelector('#projects');
+        const firstCard = container.querySelector('#project-medlens');
+
+        // Section background hover does not pause toggle text or alter card mount
+        fireEvent.mouseEnter(section);
+        expect(screen.getByRole('button', { name: /pause project autoscroll/i })).toHaveTextContent(/AUTO \/\/ ON/i);
+
+        // Hovering a specific card leaves toggle intact (pauses only while pointer rests on card)
+        fireEvent.mouseEnter(firstCard);
+        expect(screen.getByRole('button', { name: /pause project autoscroll/i })).toHaveTextContent(/AUTO \/\/ ON/i);
+        fireEvent.mouseLeave(firstCard);
+    });
+
+    it('opens ArchitectureModal when MedLens ARCHITECTURE button is clicked and displays specs and pipeline', () => {
         render(<Projects />);
 
         const archButtons = screen.getAllByRole('button', { name: /ARCHITECTURE/i });
-        // Click OpsPilot (the first project)
+        // Click MedLens (the 1st flagship project)
         fireEvent.click(archButtons[0]);
 
         const dialog = screen.getByRole('dialog');
         expect(dialog).toBeInTheDocument();
         expect(dialog).toHaveAttribute('aria-modal', 'true');
 
-        // Check dialog title
-        expect(within(dialog).getByRole('heading', { name: /OpsPilot/i, level: 2 })).toBeInTheDocument();
+        expect(within(dialog).getByRole('heading', { name: /MedLens/i, level: 2 })).toBeInTheDocument();
+        expect(within(dialog).getAllByText(/Multimodal Intake & Manual Grounding/i).length).toBeGreaterThanOrEqual(1);
+        expect(within(dialog).getByText(/OpenCV Preprocessing & Spatial OCR/i)).toBeInTheDocument();
+        expect(within(dialog).getByText(/Canonical INN Normalization & Provenance RAG/i)).toBeInTheDocument();
+        expect(within(dialog).getByText(/Confidence Verification & Regimen Safety/i)).toBeInTheDocument();
+        expect(within(dialog).getByText(/Dual Next\.js 16 \+ FastAPI verification pipeline/i)).toBeInTheDocument();
+        expect(within(dialog).getByText(/zero-mock verification boundary/i)).toBeInTheDocument();
 
-        // Check pipeline stages rendered (present in both tabs and spotlight)
-        expect(within(dialog).getAllByText(/Multi-Stream Telemetry Ingestion/i).length).toBeGreaterThanOrEqual(1);
-        expect(within(dialog).getByText(/ML Anomaly Detection & Forecasting/i)).toBeInTheDocument();
-        expect(within(dialog).getByText(/Root Cause & Blast-Radius Synthesis/i)).toBeInTheDocument();
-        expect(within(dialog).getByText(/Autonomous Remediation & Self-Healing/i)).toBeInTheDocument();
-
-        // Check architecture specifications bullet
-        expect(within(dialog).getByText(/aggregating multi-stream infrastructure telemetry/i)).toBeInTheDocument();
-
-        // Check tradeoffs section
-        expect(within(dialog).getByText(/Decoupled high-throughput telemetry ingestion/i)).toBeInTheDocument();
-
-        // Check action buttons
         expect(within(dialog).getByRole('link', { name: /VIEW DEMO/i })).toHaveAttribute(
             'href',
-            'https://github.com/UdeepChowdary/OPSPILOT_Udeep.git'
+            'https://med-lens-drab.vercel.app/'
         );
         expect(within(dialog).getByRole('link', { name: /VIEW CODE/i })).toHaveAttribute(
             'href',
-            'https://github.com/UdeepChowdary/OPSPILOT_Udeep.git'
+            'https://github.com/UdeepChowdary/MedLens'
         );
     });
 
@@ -57,19 +77,16 @@ describe('Projects Component and Architecture Deep-Dive Modal', () => {
         render(<Projects />);
 
         const archButtons = screen.getAllByRole('button', { name: /ARCHITECTURE/i });
-        fireEvent.click(archButtons[0]); // OpsPilot
+        fireEvent.click(archButtons[0]); // MedLens
 
         const dialog = screen.getByRole('dialog');
-
-        // Stage 01 is active by default
         expect(within(dialog).getByText(/PHASE 01/i)).toBeInTheDocument();
 
-        // Click stage 02 tab
-        const stage2Tab = within(dialog).getByRole('tab', { name: /ML Anomaly Detection & Forecasting/i });
+        const stage2Tab = within(dialog).getByRole('tab', { name: /OpenCV Preprocessing & Spatial OCR/i });
         fireEvent.click(stage2Tab);
 
         expect(within(dialog).getByText(/PHASE 02/i)).toBeInTheDocument();
-        expect(within(dialog).getByText(/Runs real-time statistical inference/i)).toBeInTheDocument();
+        expect(within(dialog).getByText(/dispatches Tesseract-OCR \/ PaddleOCR spatial token extraction/i)).toBeInTheDocument();
     });
 
     it('closes the modal when clicking the close button', async () => {
@@ -88,7 +105,7 @@ describe('Projects Component and Architecture Deep-Dive Modal', () => {
         });
     });
 
-    it('closes the modal when pressing Escape', async () => {
+    it('opens DevPilot AI v4.0 modal and closes when pressing Escape', async () => {
         render(<Projects />);
 
         const archButtons = screen.getAllByRole('button', { name: /ARCHITECTURE/i });
@@ -97,6 +114,10 @@ describe('Projects Component and Architecture Deep-Dive Modal', () => {
         const dialog = screen.getByRole('dialog');
         expect(dialog).toBeInTheDocument();
         expect(within(dialog).getByRole('heading', { name: /DevPilot AI/i, level: 2 })).toBeInTheDocument();
+        expect(within(dialog).getByRole('link', { name: /VIEW DEMO/i })).toHaveAttribute(
+            'href',
+            'https://www.devpilotai.app'
+        );
 
         fireEvent.keyDown(document, { key: 'Escape' });
 
@@ -105,15 +126,14 @@ describe('Projects Component and Architecture Deep-Dive Modal', () => {
         });
     });
 
-    it('renders ArchitectureModal unit isolation correctly and gracefully handles null project', () => {
+    it('renders ArchitectureModal in unit isolation for CampusHub and gracefully handles null project', () => {
         const { rerender } = render(<ArchitectureModal project={null} isOpen={false} onClose={vi.fn()} />);
         expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 
-        const testProject = projectsData[2]; // Derm.AI
-        rerender(<ArchitectureModal project={testProject} isOpen onClose={vi.fn()} />);
+        const campusHub = projectsData[2];
+        rerender(<ArchitectureModal project={campusHub} isOpen onClose={vi.fn()} />);
         expect(screen.getByRole('dialog')).toBeInTheDocument();
-        expect(screen.getByText(/Derm\.AI/i)).toBeInTheDocument();
-        expect(screen.getAllByText(/Client-Side Camera Capture/i).length).toBeGreaterThanOrEqual(1);
-        expect(screen.getByText(/2nd Runner-Up · AIFT Summer Challenge 2025/i)).toBeInTheDocument();
+        expect(screen.getByText(/CampusHub/i)).toBeInTheDocument();
+        expect(screen.getAllByText(/Multimodal Poster Ingestion/i).length).toBeGreaterThanOrEqual(1);
     });
 });
