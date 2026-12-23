@@ -1,69 +1,58 @@
-# Design System — Editorial Redline
+# Design System: Udeep Chowdary Portfolio
 
-The visual language is a black-and-white editorial layout interrupted by one signal colour. It is deliberately flat: hairline borders, square corners, mono metadata, oversized display type.
+## 1. Visual Theme & Atmosphere
+A calibrated **Spatial Obsidian & Swiss Architectural** engineering portfolio (`DESIGN_VARIANCE: 7`, `MOTION_INTENSITY: 6`, `VISUAL_DENSITY: 4`). The interface pairs deep, tactile zinc-obsidian dark space (with a warm architectural paper light theme) against sharp hairline `1px` compartments, unclipped modern Neo-Grotesque headlines, monospace telemetry labels, and restrained spatial depth that never competes with readable copy.
 
-## Colour tokens
+## 2. Color Palette & Roles
 
-Defined in `src/index.css`. Every component must use these; no hard-coded hex values in component CSS.
+### Dark Substrate — Spatial Obsidian (Default)
+- **Obsidian Void** (`#0B0B0D`) — Primary page canvas (pure `#000000` prohibited)
+- **Carbon Panel** (`#131316`) — Elevated surface cards, docks, modal headers, and topbars
+- **Slate Surface** (`#1A1A1E`) — Subtle hover surfaces and secondary interactive containers
+- **Warm Ink** (`#EDEDEA`) — Primary headlines and high-contrast foreground text
+- **Muted Zinc** (`#96969E`) — Body copy descriptions, secondary links, and calm metadata
+- **Hairline Zinc** (`#26262A`) — Crisp `1px` grid dividers and structural container strokes
+- **Calibrated Crimson** (`#E12D2D`) — Single accent color (< 80% effective luminance/saturation) for primary CTAs, active nav underline, status indicator squares, and key technical metrics (`#B91C1C` darkened press/hover state)
 
-| Token | Dark | Light | Use |
-| --- | --- | --- | --- |
-| `--bg` | `#080808` | `#F7F7F4` | Page background |
-| `--surface` | `#101010` | `#FFFFFF` | Cards, inputs, panels |
-| `--surface-2` | `#171717` | `#EEEEEA` | Secondary fills, image placeholders |
-| `--text` | `#F4F4F0` | `#101010` | Primary text |
-| `--text-muted` | `#929292` | `#666666` | Secondary text, metadata |
-| `--red` | `#FF2B2B` | `#D71920` | Accent, active state, focus ring |
-| `--red-dark` | `#B91C1C` | `#A50F15` | Hover/pressed accent |
-| `--border` | `#292929` | `#D7D7D2` | Hairlines, dividers, outlines |
+### Light Substrate — Swiss Paper
+- **Archival Paper** (`#F7F7F4`) — Primary matte canvas background
+- **Warm Stone** (`#EFECE6`) — Surface cards and subtle panel backdrops
+- **Sandstone Hover** (`#E5E1D8`) — Secondary interactive state fill
+- **Charcoal Ink** (`#141416`) — Primary display and high-contrast body text
+- **Graphite Gray** (`#57575E`) — Descriptions, captions, and secondary labels
+- **Paper Rule** (`#CBC7BE`) — Crisp `1px` grid rules and panel borders
+- **Signal Crimson** (`#D62424`) — Single light-mode accent (`#A50F15` darkened hover state)
 
-Semantic aliases `--text-primary` / `--text-secondary` map to `--text` / `--text-muted`.
+## 3. Typography Rules
+- **Hero & Section Display:** `Syne` (Weights `700`, `800`) — Signature uppercase architectural display type across the navbar mark (`UDEEP.`), stacked Hero name, section titles (`02 SELECTED WORK` through `08 CONTACT`), and contact statement
+- **Body:** `Instrument Sans` (Weights `400`, `500`) — Relaxed `1.6` line-height, `65ch` max-width for effortless reading
+- **Mono Telemetry:** `IBM Plex Mono` (Weights `400`, `500`) — Exclusively used for eyebrows, unit indices, timestamps, badges, and keyboard shortcuts
+- **Banned:** `Inter`, generic system defaults, serif fonts in technical panels, mixed serif/sans headline gimmicks, and oversized uncontained headings that clip horizontally
 
-Geometry: `--radius-sm: 2px`, `--radius-md: 6px`. There are no pills and no 20px+ radii.
+## 4. Component Stylings
+- **Buttons:** Sharp `0px` architectural corners across all surfaces (`Shape Consistency Lock`). Flat fill (`#E12D2D` dark / `#D62424` light) for primary CTAs; zero neon/outer glow shadows. Hairline bordered fill for secondary controls. Tactile press feedback (`translateY(-1px) scale(0.985)`) on active state, minimum `44px` hit target height for interactive controls.
+- **Cards & Compartments:** Single clean `1px` hairline structural grids (`gap: 1px` with contrasting parent border color) or quiet editorial negative space — never heavy blurred shadows or nested box clutter.
+- **Inputs & Modals:** Label above input, helper/error text inline below input, consistent focus ring (`2px solid var(--red)` with `3px` offset).
+- **Loaders & Progress:** Thin deterministic progress bars, horizontal autoscroll tracks with pause controls (`>= 44px` targets), and interactive keyboard triggers (`Cmd/Ctrl + K`). No spinning circular throbbers.
 
-The theme is stored in `localStorage` under `theme` and applied as `data-theme` on `<html>` before React mounts (inline script in `index.html`). All toggles read the shared `useTheme()` hook so they never drift.
+## 5. Layout Principles
+- **Sequential Information Flow (AIDA):** Strictly ordered sections matching top-bar navigation: `Hero` → `02 Selected Work` → `03 Approach` → `04 About` → `05 Capabilities` → `06 Journey` → `07 GitHub Heatmap` → `08 Contact` → `Footer`.
+- **Full-Viewport Hero:** `min-height: 100dvh` asymmetric grid (`1.1fr / 0.9fr`), crisp status eyebrow, balanced display headline, subtle studio portrait depth with feathered edge masking, and single slim bottom-left highlight dock.
+- **Containment & Spatial Zones:** `1400px` centered `.container` (`padding: 0 2rem`), strict CSS Grid over percentage math, `overflow-x: clip` on `.app`, and zero background wireframes or text overlapping readable copy.
+- **Responsive Collapse (`< 1024px` / `< 768px`):** Multi-column Hero, Capabilities, About, and Contact grids collapse cleanly to single-column full-width layouts with `clamp()` typography scaling and zero horizontal scroll.
 
-## Typography
+## 6. Motion & Interaction
+- **Physics:** Spring choreography (`stiffness: 100, damping: 20` or Framer cubic-bezier `[0.16, 1, 0.3, 1]`) with `prefers-reduced-motion` honored globally via `<MotionConfig reducedMotion="user">`.
+- **Micro-Motion:** Subtle ambient pulse dot on open status indicator, horizontal autoscroll reel pausing smoothly on hover/focus/modal open, arrow icon hover shifts (`transform`), and GSAP timeline reveal choreography restricted strictly to GPU-composited `transform` and `opacity`.
+- **Fixed Texture Discipline:** CRT micro-rule and noise overlays sit solely on fixed `pointer-events: none` pseudo-elements at whisper opacity (`<= 0.25`).
 
-| Role | Family | Weights | Notes |
-| --- | --- | --- | --- |
-| Display | Syne | 700, 800 | Uppercase, tight tracking (`-0.02em`), line-height ≤ 1 |
-| Body | Instrument Sans | 400, 500 | 1.6 line-height |
-| Mono | IBM Plex Mono | 400, 500 | Labels, metadata, buttons, terminal |
-
-Loaded once in `index.html`. Do not add families without removing an existing one.
-
-## Layout
-
-- `.container` — max 1400px, 2rem gutters.
-- `.grid-12` — 12 columns desktop, 6 columns ≤1099px, single column ≤767px.
-- Sections use `.section-header` (number, title, expanding rule) and are numbered 01–08.
-- Vertical rhythm is generous: sections run 6–12rem of padding; cards use hairline borders rather than shadows.
-
-## Components
-
-- `.btn` / `.btn-primary` / `.btn-outline` — 2px radius, mono uppercase label, 0.875rem.
-- Section headers, rules, tags — all hairline `--border`.
-- Cards: no radius, 1px border, hard offset shadow only where stacking needs depth.
-- Utilities: `.text-red`, `.gradient-text`, `.glass-panel`, `.pulse-dot`, `.sr-only`, `.skip-link`.
-
-## Motion
-
-- Framer Motion for entrance and layout animation; Lenis for smooth scroll (disabled under `prefers-reduced-motion`).
-- Motion must communicate hierarchy or state. No looping decorative animation on content.
-- Durations 0.2–0.8s; spring transitions for layout indicators.
-- Background canvas effects (NeuralXRay, Matrix rain) pause when the tab is hidden and are skipped for reduced motion and touch-only devices.
-
-## Accessibility
-
-- Visible focus ring: 2px `--red`, 3px offset, on every interactive element.
-- Dialogs: `role="dialog"`, `aria-modal`, labelled by their heading, Escape to close, focus trapped and restored, background scroll locked.
-- Mobile menu: `aria-controls`, `aria-expanded`, Escape and backdrop close, scroll lock.
-- All images have meaningful `alt`; decorative layers are `aria-hidden`.
-- Colour is never the only signal (active nav also uses weight/underline via the indicator).
-
-## Image rules
-
-- Project art and portraits ship as WebP at 1400px (projects) / 900px (portraits).
-- Always provide intrinsic `width`/`height`; hero art uses `fetchPriority="high"`, everything below the fold is lazy.
-- Light/dark variants are mounted conditionally, never both.
+## 7. Anti-Patterns (Banned)
+- No emojis anywhere in markup or visible UI text
+- No `Inter` font or generic serifs (`Times New Roman`, `Georgia`, `Garamond`)
+- No pure black `#000000` canvas crush or fluorescent neon glow shadows
+- No custom fake cursor replacements overlapping native OS pointers
+- No background wireframe lines cutting across foreground copy or CTA buttons
+- No 3-column equal AI card clutter stacked right below Hero
+- No rounded pill radius leaks inside sharp `0px` architectural panels
+- No out-of-order section numbering or mismatched navbar anchor sequences
+- No AI copywriting clichés ("Elevate", "Seamless", "Unleash", "Next-Gen")

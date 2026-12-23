@@ -25,11 +25,11 @@ describe('useTheme hook and dynamic meta theme-color', () => {
         }
     });
 
-    it('creates and sets meta theme-color tag to #080808 for dark theme', () => {
+    it('creates and sets meta theme-color tag to #0B0B0D for dark theme', () => {
         updateThemeColor('dark');
         const meta = document.querySelector('meta[name="theme-color"]');
         expect(meta).not.toBeNull();
-        expect(meta?.getAttribute('content')).toBe('#080808');
+        expect(meta?.getAttribute('content')).toBe('#0B0B0D');
     });
 
     it('sets meta theme-color tag to #F7F7F4 for light theme', () => {
@@ -42,7 +42,7 @@ describe('useTheme hook and dynamic meta theme-color', () => {
     it('updates meta theme-color dynamically on toggleTheme', () => {
         render(<TestConsumer />);
         const meta = document.querySelector('meta[name="theme-color"]');
-        expect(meta?.getAttribute('content')).toBe('#080808');
+        expect(meta?.getAttribute('content')).toBe('#0B0B0D');
 
         fireEvent.click(screen.getByRole('button', { name: /toggle/i }));
 
@@ -54,7 +54,7 @@ describe('useTheme hook and dynamic meta theme-color', () => {
 
         expect(screen.getByTestId('theme-val').textContent).toBe('dark');
         expect(document.documentElement).toHaveAttribute('data-theme', 'dark');
-        expect(document.querySelector('meta[name="theme-color"]')?.getAttribute('content')).toBe('#080808');
+        expect(document.querySelector('meta[name="theme-color"]')?.getAttribute('content')).toBe('#0B0B0D');
     });
 
     it('reacts to external custom theme event and storage event', () => {
@@ -74,7 +74,7 @@ describe('useTheme hook and dynamic meta theme-color', () => {
         });
 
         expect(screen.getByTestId('theme-val').textContent).toBe('dark');
-        expect(document.querySelector('meta[name="theme-color"]')?.getAttribute('content')).toBe('#080808');
+        expect(document.querySelector('meta[name="theme-color"]')?.getAttribute('content')).toBe('#0B0B0D');
     });
 });
 
@@ -83,7 +83,7 @@ describe('index.html SEO & Schema.org JSON-LD', () => {
     const htmlContent = fs.readFileSync(htmlPath, 'utf-8');
 
     it('has meta theme-color in index.html head', () => {
-        expect(htmlContent).toContain('<meta name="theme-color" content="#080808" />');
+        expect(htmlContent).toContain('<meta name="theme-color" content="#0B0B0D" />');
     });
 
     it('has valid Schema.org JSON-LD script', () => {
@@ -102,7 +102,7 @@ describe('index.html SEO & Schema.org JSON-LD', () => {
 
         // Person verification
         expect(person.name).toBe('Udeep Chowdary Naripeddi');
-        expect(person.jobTitle).toBe('AI & Machine Learning Engineer');
+        expect(person.jobTitle).toBe('Software Engineer & Builder');
         expect(person.url).toBe('https://udeepchowdary.vercel.app/');
         expect(person.sameAs).toEqual([
             'https://github.com/UdeepChowdary',

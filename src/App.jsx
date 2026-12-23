@@ -8,8 +8,8 @@ import Navbar from './components/Navbar';
 import BackToTop from './components/BackToTop';
 import NotFound from './components/NotFound';
 import Home from './pages/Home';
-import NeuralXRay from './components/NeuralXRay';
 
+const TacticalScene3D = React.lazy(() => import('./components/TacticalScene3D'));
 const Terminal = React.lazy(() => import('./components/Terminal'));
 
 const wasPreloaderShown = () => {
@@ -64,12 +64,14 @@ function App() {
             >
               <a href="#main" className="skip-link">Skip to content</a>
 
-              {/* Abstract background grid overlay */}
+              {/* Abstract background grid overlay + lazy 3D Tactical CAD Scene */}
               <div className="global-bg-texture"></div>
-              <NeuralXRay />
+              <Suspense fallback={null}>
+                <TacticalScene3D />
+              </Suspense>
 
               <Navbar />
-              <main id="main">
+              <main id="main" style={{ position: 'relative', zIndex: 1 }}>
                 <Routes>
                   <Route path="/" element={<Home onTerminalClick={openTerminal} />} />
                   <Route path="*" element={<NotFound />} />

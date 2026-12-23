@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 export const THEME_EVENT = 'portfolio:themechange';
 
 export const THEME_COLORS = {
-    dark: '#080808',
+    dark: '#0B0B0D',
     light: '#F7F7F4',
 };
 
