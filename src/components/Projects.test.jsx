@@ -5,8 +5,8 @@ import Projects from './Projects';
 import ArchitectureModal from './ArchitectureModal';
 import { projectsData } from '../data/projects';
 
-describe('Projects Component and Architecture Deep-Dive Modal', () => {
-    it('renders the selected work section header and architecture buttons for all ordered projects', () => {
+describe('Projects Cylinder Gallery, Inline Split Spotlight & Architecture Modal', () => {
+    it('renders the selected work header and minimal clickable gallery cards for all ordered projects', () => {
         render(<Projects />);
 
         expect(screen.getByRole('heading', { name: /SELECTED WORK/i })).toBeInTheDocument();
@@ -15,8 +15,9 @@ describe('Projects Component and Architecture Deep-Dive Modal', () => {
         expect(projectsData[1].id).toBe('devpilot-ai');
         expect(projectsData[2].id).toBe('campushub');
 
-        const archButtons = screen.getAllByRole('button', { name: /ARCHITECTURE/i });
-        expect(archButtons).toHaveLength(projectsData.length);
+        projectsData.forEach((project) => {
+            expect(screen.getByRole('button', { name: new RegExp(`Inspect ${project.title} project details`, 'i') })).toBeInTheDocument();
+        });
     });
 
     it('toggles project autoscroll between active and paused states', () => {
@@ -34,95 +35,75 @@ describe('Projects Component and Architecture Deep-Dive Modal', () => {
         const section = container.querySelector('#projects');
         const firstCard = container.querySelector('#project-medlens');
 
-        // Section background hover does not pause toggle text or alter card mount
         fireEvent.mouseEnter(section);
         expect(screen.getByRole('button', { name: /pause project autoscroll/i })).toHaveTextContent(/AUTO \/\/ ON/i);
 
-        // Hovering a specific card leaves toggle intact (pauses only while pointer rests on card)
         fireEvent.mouseEnter(firstCard);
         expect(screen.getByRole('button', { name: /pause project autoscroll/i })).toHaveTextContent(/AUTO \/\/ ON/i);
         fireEvent.mouseLeave(firstCard);
     });
 
-    it('opens ArchitectureModal when MedLens ARCHITECTURE button is clicked and displays specs and pipeline', () => {
+    it('opens the inline split spotlight when clicking a card, pauses autoscroll, and switches projects cleanly', async () => {
         render(<Projects />);
 
-        const archButtons = screen.getAllByRole('button', { name: /ARCHITECTURE/i });
-        // Click MedLens (the 1st flagship project)
-        fireEvent.click(archButtons[0]);
+        fireEvent.click(screen.getByRole('button', { name: /Inspect MedLens project details/i }));
+
+        const spotlight = await screen.findByRole('region', { name: /MedLens details/i });
+        expect(spotlight).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: /resume project autoscroll/i })).toHaveTextContent(/AUTO \/\/ PAUSED/i);
+        expect(within(spotlight).getByText(/Verification-first medicine composition analyzer/i)).toBeInTheDocument();
+        expect(within(spotlight).getByRole('link', { name: /VIEW DEMO/i })).toHaveAttribute(
+            'href',
+            'https://med-lens-drab.vercel.app/'
+        );
+        expect(within(spotlight).getByRole('link', { name: /CODE/i })).toHaveAttribute(
+            'href',
+            'https://github.com/UdeepChowdary/MedLens'
+        );
+
+        // Step forward to DevPilot AI using header arrow (waits for AnimatePresence crossfade)
+        fireEvent.click(screen.getByRole('button', { name: /Next project/i }));
+        const devpilotSpotlight = await screen.findByRole('region', { name: /DevPilot AI details/i });
+        expect(await within(devpilotSpotlight).findByRole('heading', { name: /DevPilot AI/i })).toBeInTheDocument();
+
+        // Escape closes spotlight and resumes autoscroll
+        fireEvent.keyDown(window, { key: 'Escape' });
+        await waitFor(() => {
+            expect(screen.queryByRole('region', { name: /DevPilot AI details/i })).not.toBeInTheDocument();
+        });
+        expect(screen.getByRole('button', { name: /pause project autoscroll/i })).toHaveTextContent(/AUTO \/\/ ON/i);
+    });
+
+    it('opens ArchitectureModal from inside the split spotlight and handles nested Escape properly', async () => {
+        render(<Projects />);
+
+        fireEvent.click(screen.getByRole('button', { name: /Inspect MedLens project details/i }));
+        const spotlight = await screen.findByRole('region', { name: /MedLens details/i });
+
+        fireEvent.click(within(spotlight).getByRole('button', { name: /ARCHITECTURE/i }));
 
         const dialog = screen.getByRole('dialog');
         expect(dialog).toBeInTheDocument();
         expect(dialog).toHaveAttribute('aria-modal', 'true');
-
         expect(within(dialog).getByRole('heading', { name: /MedLens/i, level: 2 })).toBeInTheDocument();
-        expect(within(dialog).getAllByText(/Multimodal Intake & Manual Grounding/i).length).toBeGreaterThanOrEqual(1);
-        expect(within(dialog).getByText(/OpenCV Preprocessing & Spatial OCR/i)).toBeInTheDocument();
-        expect(within(dialog).getByText(/Canonical INN Normalization & Provenance RAG/i)).toBeInTheDocument();
-        expect(within(dialog).getByText(/Confidence Verification & Regimen Safety/i)).toBeInTheDocument();
-        expect(within(dialog).getByText(/Dual Next\.js 16 \+ FastAPI verification pipeline/i)).toBeInTheDocument();
-        expect(within(dialog).getByText(/zero-mock verification boundary/i)).toBeInTheDocument();
-
-        expect(within(dialog).getByRole('link', { name: /VIEW DEMO/i })).toHaveAttribute(
-            'href',
-            'https://med-lens-drab.vercel.app/'
-        );
-        expect(within(dialog).getByRole('link', { name: /VIEW CODE/i })).toHaveAttribute(
-            'href',
-            'https://github.com/UdeepChowdary/MedLens'
-        );
-    });
-
-    it('allows switching between pipeline stages in the modal', () => {
-        render(<Projects />);
-
-        const archButtons = screen.getAllByRole('button', { name: /ARCHITECTURE/i });
-        fireEvent.click(archButtons[0]); // MedLens
-
-        const dialog = screen.getByRole('dialog');
         expect(within(dialog).getByText(/PHASE 01/i)).toBeInTheDocument();
 
         const stage2Tab = within(dialog).getByRole('tab', { name: /OpenCV Preprocessing & Spatial OCR/i });
         fireEvent.click(stage2Tab);
-
         expect(within(dialog).getByText(/PHASE 02/i)).toBeInTheDocument();
         expect(within(dialog).getByText(/dispatches Tesseract-OCR \/ PaddleOCR spatial token extraction/i)).toBeInTheDocument();
-    });
 
-    it('closes the modal when clicking the close button', async () => {
-        render(<Projects />);
-
-        const archButtons = screen.getAllByRole('button', { name: /ARCHITECTURE/i });
-        fireEvent.click(archButtons[0]);
-
-        expect(screen.getByRole('dialog')).toBeInTheDocument();
-
-        const closeBtn = screen.getByRole('button', { name: /Close dialog/i });
-        fireEvent.click(closeBtn);
-
+        // First Escape closes ArchitectureModal only; spotlight remains open behind it
+        fireEvent.keyDown(document, { key: 'Escape' });
         await waitFor(() => {
             expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
         });
-    });
+        expect(screen.getByRole('region', { name: /MedLens details/i })).toBeInTheDocument();
 
-    it('opens DevPilot AI v4.0 modal and closes when pressing Escape', async () => {
-        render(<Projects />);
-
-        const archButtons = screen.getAllByRole('button', { name: /ARCHITECTURE/i });
-        fireEvent.click(archButtons[1]); // DevPilot AI
-
-        const dialog = screen.getByRole('dialog');
-        expect(dialog).toBeInTheDocument();
-        expect(within(dialog).getByRole('heading', { name: /DevPilot AI/i, level: 2 })).toBeInTheDocument();
-        expect(within(dialog).getByRole('link', { name: /VIEW DEMO/i })).toHaveAttribute(
-            'href',
-            'https://www.devpilotai.app'
-        );
-
-        fireEvent.keyDown(document, { key: 'Escape' });
-
+        // Close button closes the spotlight
+        fireEvent.click(screen.getByRole('button', { name: /Close project details/i }));
         await waitFor(() => {
-            expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+            expect(screen.queryByRole('region', { name: /MedLens details/i })).not.toBeInTheDocument();
         });
     });
 

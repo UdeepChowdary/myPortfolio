@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════
-   PROJECTS — 3D Cylindrical Showcase Carousel
+   PROJECTS — 3D Cylinder Gallery & Inline Split Spotlight
    ═══════════════════════════════════════════════ */
 
 .projects-section {
@@ -11,7 +11,7 @@
 }
 
 .projects-pin-viewport {
-    padding: 2.75rem 0 2.75rem;
+    padding: 3rem 0 2.75rem;
     background-color: transparent;
 }
 
@@ -20,7 +20,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 2rem;
-    margin-bottom: 0.75rem;
+    margin-bottom: 1rem;
     flex-wrap: wrap;
 }
 
@@ -28,6 +28,11 @@
     margin-bottom: 0;
     flex: 1;
     min-width: 240px;
+}
+
+.projects-section-header .section-title {
+    font-size: clamp(1.35rem, 3vw, 2.5rem);
+    white-space: nowrap;
 }
 
 .projects-progress {
@@ -135,39 +140,60 @@
     color: #ffffff;
 }
 
-/* ── 3D Cylinder Stage ── */
-.projects-cylinder-stage {
+/* ── Stage Shell (stable single-cell CSS Grid stack — ZERO layout jump!) ── */
+.projects-stage-shell {
     position: relative;
     width: 100%;
-    height: 605px;
-    margin-top: -0.75rem;
+    min-height: 536px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+}
+
+/* ── 3D Cylinder Stage ── */
+.projects-cylinder-stage {
+    grid-area: 1 / 1;
+    position: relative;
+    width: 100%;
+    height: 465px;
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     justify-content: center;
-    padding-top: 0.75rem;
+    padding-bottom: 18px;
     perspective-origin: 50% 42%;
     overflow: hidden;
     cursor: grab;
     user-select: none;
     touch-action: pan-y;
     outline: none;
+    will-change: opacity, transform;
+    transition:
+        opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Pure GPU fade + subtle scale back (zero filter:blur flattening of preserve-3d!) */
+.projects-cylinder-stage.is-receded {
+    opacity: 0.08;
+    transform: scale(0.94);
+    pointer-events: none;
 }
 
 /* Soft studio spotlight directly behind the active front card */
 .cylinder-stage-glow {
     position: absolute;
-    top: 44%;
+    top: 46%;
     left: 50%;
-    width: min(720px, 76vw);
-    height: 460px;
+    width: min(740px, 78vw);
+    height: 360px;
     transform: translate(-50%, -50%);
     background: radial-gradient(
         ellipse at center,
-        color-mix(in srgb, var(--red) 11%, transparent) 0%,
-        color-mix(in srgb, var(--red) 4%, transparent) 38%,
-        transparent 72%
+        color-mix(in srgb, var(--red) 12%, transparent) 0%,
+        color-mix(in srgb, var(--red) 4%, transparent) 40%,
+        transparent 74%
     );
-    filter: blur(24px);
+    filter: blur(26px);
     pointer-events: none;
     z-index: 0;
 }
@@ -184,10 +210,10 @@
 /* Grounded elliptical floor contact shadow beneath the front card */
 .cylinder-stage-floor-shadow {
     position: absolute;
-    bottom: 22px;
+    bottom: 24px;
     left: 50%;
     width: min(560px, 72vw);
-    height: 48px;
+    height: 44px;
     transform: translateX(-50%);
     background: radial-gradient(
         ellipse at center,
@@ -240,7 +266,7 @@
 
 .projects-cylinder-ring {
     position: relative;
-    height: 505px;
+    height: 368px;
     transform-style: preserve-3d;
     will-change: transform;
     z-index: 2;
@@ -250,7 +276,7 @@
 .cylinder-orbital-ring {
     position: absolute;
     left: 50%;
-    top: calc(100% + 14px);
+    top: calc(100% + 22px);
     width: 1080px;
     height: 1080px;
     transform: translate(-50%, -50%) rotateX(90deg);
@@ -285,12 +311,12 @@
         inset 0 0 0 22px rgba(20, 20, 22, 0.03);
 }
 
-/* ── Contoured Rounded 3D Glass-Metal Card Slab (10px CNC bezel) ── */
+/* ── Sleek Image-First 3D Gallery Slab (contoured rounded 10px bezel) ── */
 .project-hcard.cylinder-card {
     position: absolute;
     top: 0;
     left: 0;
-    height: 505px;
+    height: 368px;
     background: transparent;
     border: none;
     border-radius: 20px;
@@ -298,13 +324,21 @@
     transform-style: preserve-3d;
     transform-origin: center center;
     will-change: transform;
+    cursor: pointer;
+    outline: none;
     --card-opacity: 1;
     --card-filter: none;
     --card-sheen-x: 50%;
     --card-sheen-y: 18%;
 }
 
-/* Nested interactive rig matching Hero portrait's magnetic 3D tilt + parallax */
+.project-hcard.cylinder-card:focus-visible .cylinder-card-front {
+    border-color: var(--red);
+    box-shadow:
+        0 0 0 2px var(--red),
+        0 30px 64px -22px rgba(0, 0, 0, 0.85);
+}
+
 .cylinder-card-rig {
     position: relative;
     width: 100%;
@@ -403,7 +437,7 @@
     mix-blend-mode: soft-light;
 }
 
-/* Contoured rounded extrusion layers — follow the exact 20px radius at every corner */
+/* Contoured rounded extrusion layers */
 .cylinder-layer {
     position: absolute;
     inset: 0;
@@ -433,7 +467,6 @@
     border: 1px solid rgba(255, 255, 255, 0.05);
 }
 
-/* Light Mode contoured stone/aluminum layers */
 :root[data-theme="light"] .cylinder-layer-1 {
     background: #e7e4dc;
     border-color: rgba(20, 20, 22, 0.1);
@@ -449,7 +482,6 @@
     border-color: rgba(20, 20, 22, 0.12);
 }
 
-/* Matte solid backplate (10px behind front face) */
 .cylinder-card-back {
     position: absolute;
     inset: 0;
@@ -468,7 +500,7 @@
     background: linear-gradient(145deg, #e7e4dc 0%, #d2cec5 100%);
 }
 
-/* Nested 16:10 Media Window (zero vertical slicing) */
+/* Full-Bleed Exact 16:10 Gallery Media Window */
 .pc-img-frame {
     margin: 0.65rem 0.65rem 0;
     aspect-ratio: 16 / 10;
@@ -501,29 +533,177 @@
     background: var(--surface-2);
 }
 
-.hcard-body {
-    padding: 0.85rem 1.15rem 1rem;
+/* Minimal bottom caption strip on orbiting cylinder slabs */
+.pc-caption-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.85rem 1.15rem 0.95rem;
+    flex-shrink: 0;
+}
+
+.pc-caption-left {
+    display: flex;
+    align-items: baseline;
+    gap: 0.65rem;
+    min-width: 0;
+}
+
+.pc-num {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--red);
+    letter-spacing: 0.05em;
+    flex-shrink: 0;
+}
+
+.pc-title {
+    font-family: var(--font-body);
+    font-size: clamp(1.05rem, 1.35vw, 1.24rem);
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    color: var(--text);
+    line-height: 1.2;
+    margin: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.pc-open-cue {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    color: var(--text-muted);
+    flex-shrink: 0;
+    opacity: 0.65;
+    transform: translateX(-2px);
+    transition: color 0.2s ease, opacity 0.2s ease, transform 0.2s ease;
+}
+
+.project-hcard:hover .pc-open-cue,
+.project-hcard:focus-visible .pc-open-cue,
+.project-hcard[data-front="true"] .pc-open-cue {
+    color: var(--red);
+    opacity: 1;
+    transform: translateX(0);
+}
+
+/* ── Inline Split Spotlight View (Image Left · Details Right) ── */
+.project-spotlight-layer {
+    grid-area: 1 / 1;
+    position: relative;
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.5rem 0;
+    will-change: opacity, transform;
+}
+
+.project-spotlight-container {
+    width: 100%;
+}
+
+.project-spotlight-card {
+    background: linear-gradient(
+        165deg,
+        color-mix(in srgb, var(--surface-2) 55%, var(--surface)) 0%,
+        var(--surface) 58%,
+        color-mix(in srgb, var(--bg) 30%, var(--surface)) 100%
+    );
+    border: 1px solid color-mix(in srgb, var(--red) 42%, var(--border));
+    border-radius: 22px;
+    padding: clamp(1rem, 2vw, 1.5rem);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.12),
+        0 34px 74px -26px rgba(0, 0, 0, 0.85),
+        0 18px 46px -30px color-mix(in srgb, var(--red) 28%, transparent);
+    overflow: hidden;
+}
+
+:root[data-theme="light"] .project-spotlight-card {
+    background: linear-gradient(165deg, #ffffff 0%, #faf9f6 65%, #f1eee8 100%);
+    border-color: color-mix(in srgb, var(--red) 35%, var(--border));
+    box-shadow:
+        inset 0 1px 0 #ffffff,
+        0 28px 60px -24px rgba(20, 20, 22, 0.22);
+}
+
+.spotlight-split-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+    gap: clamp(1.25rem, 2.8vw, 2.5rem);
+    align-items: center;
+}
+
+.spotlight-media-col {
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
-    flex: 1;
-    min-height: 0;
+    gap: 0.7rem;
+    min-width: 0;
+}
+
+.spotlight-img-frame {
+    aspect-ratio: 16 / 10;
+    width: 100%;
+    border-radius: 15px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+    background: var(--bg);
+    box-shadow: 0 16px 36px -20px rgba(0, 0, 0, 0.65);
+}
+
+:root[data-theme="light"] .spotlight-img-frame {
+    box-shadow: 0 14px 30px -18px rgba(20, 20, 22, 0.18);
+}
+
+.spotlight-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    display: block;
+}
+
+.spotlight-metrics-bar {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+    padding-left: 0.15rem;
+}
+
+.spotlight-info-col {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    min-width: 0;
+}
+
+.spotlight-top-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
 }
 
 .pc-meta-row {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 0.4rem;
+    gap: 0.45rem;
     font-family: var(--font-mono);
-    font-size: 0.65rem;
+    font-size: 0.7rem;
     letter-spacing: 0.04em;
-    line-height: 1.2;
-}
-
-.pc-num {
-    font-weight: 600;
-    color: var(--red);
+    line-height: 1.3;
+    padding-top: 0.35rem;
 }
 
 .pc-meta-sep {
@@ -532,96 +712,105 @@
 
 .pc-award {
     color: var(--text-muted);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
 }
 
-.hcard-headings {
+.spotlight-close-btn {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    cursor: pointer;
+    transition: border-color 0.18s ease, color 0.18s ease, background-color 0.18s ease;
+}
+
+.spotlight-close-btn:hover {
+    border-color: var(--red);
+    color: var(--red);
+}
+
+.spotlight-headings {
     display: flex;
     flex-direction: column;
-    gap: 0.15rem;
+    gap: 0.3rem;
 }
 
-.pc-title {
+.spotlight-title {
     font-family: var(--font-body);
-    font-size: clamp(1.18rem, 1.5vw, 1.38rem);
+    font-size: clamp(1.55rem, 2.3vw, 2.15rem);
     font-weight: 700;
-    letter-spacing: -0.025em;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
     color: var(--text);
-    line-height: 1.15;
     margin: 0;
 }
 
-.pc-tagline {
+.spotlight-tagline {
     font-family: var(--font-body);
-    font-size: 0.8rem;
+    font-size: 0.95rem;
     font-weight: 500;
+    line-height: 1.35;
     color: var(--text-muted);
-    line-height: 1.3;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
     margin: 0;
 }
 
-.pc-desc {
-    font-size: 0.785rem;
+.spotlight-desc {
+    font-size: 0.92rem;
+    line-height: 1.6;
     color: var(--text-muted);
-    line-height: 1.45;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
     margin: 0;
 }
 
 .pc-tags {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.32rem;
+    gap: 0.38rem;
 }
 
 .pc-tag {
     font-family: var(--font-mono);
-    font-size: 0.62rem;
+    font-size: 0.66rem;
     color: var(--text-muted);
     background: var(--bg);
     border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 0.16rem 0.48rem;
+    border-radius: 7px;
+    padding: 0.2rem 0.54rem;
     letter-spacing: 0.02em;
 }
 
-.pc-links {
+.spotlight-actions {
     display: flex;
-    gap: 0.45rem;
-    flex-wrap: nowrap;
-    margin-top: auto;
-    padding-top: 0.3rem;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    padding-top: 0.35rem;
 }
 
-.pc-links .btn {
-    min-height: 36px;
-    padding: 0.42rem 0.72rem;
-    font-size: 0.67rem;
-    gap: 0.38rem;
-    border-radius: 9px;
+.spotlight-actions .btn {
+    min-height: 42px;
+    padding: 0.52rem 1rem;
+    font-size: 0.72rem;
+    gap: 0.45rem;
+    border-radius: 10px;
     white-space: nowrap;
 }
 
-.pc-links .btn-outline {
+.spotlight-actions .btn-outline {
     color: var(--text);
     border-color: var(--border);
 }
 
-:root[data-theme="light"] .pc-links .btn-outline {
+:root[data-theme="light"] .spotlight-actions .btn-outline {
     background: var(--surface);
     color: var(--text);
     border-color: var(--border);
 }
 
-:root[data-theme="light"] .pc-links .btn-outline:hover {
+:root[data-theme="light"] .spotlight-actions .btn-outline:hover {
     background: var(--surface-2);
     border-color: var(--text);
     color: var(--text);
@@ -640,7 +829,7 @@
 .cylinder-hint {
     display: flex;
     justify-content: center;
-    margin-top: 0.75rem;
+    margin-top: 1.15rem;
     font-family: var(--font-mono);
     font-size: 0.65rem;
     letter-spacing: 0.12em;
@@ -648,23 +837,28 @@
     opacity: 0.75;
     pointer-events: none;
     white-space: nowrap;
+    text-align: center;
 }
 
 /* ── Tablet & Mobile ── */
 @media (max-width: 1023px) {
-    .projects-cylinder-stage {
-        height: 515px;
+    .projects-stage-shell {
+        min-height: 0;
     }
 
-    .projects-cylinder-ring,
-    .project-hcard.cylinder-card {
-        height: 472px;
+    .spotlight-split-grid {
+        grid-template-columns: 1fr;
+        gap: 1.25rem;
     }
 }
 
 @media (max-width: 640px) {
     .projects-pin-viewport {
         padding: 2.5rem 0 2.75rem;
+    }
+
+    .projects-section-header .section-title {
+        white-space: normal;
     }
 
     .projects-header-bar {
@@ -686,29 +880,28 @@
         width: 14px;
     }
 
-    .projects-cylinder-stage {
-        height: 485px;
-        padding-top: 1rem;
-        margin-top: 0;
+    .pc-caption-bar {
+        padding: 0.65rem 0.9rem 0.72rem;
     }
 
-    .projects-cylinder-ring,
-    .project-hcard.cylinder-card {
-        height: 440px;
+    .spotlight-title {
+        font-size: 1.45rem;
     }
 
-    .hcard-body {
-        padding: 0.75rem 0.95rem 0.9rem;
-        gap: 0.42rem;
+    .spotlight-desc {
+        font-size: 0.875rem;
     }
 
-    .pc-links {
-        flex-wrap: wrap;
+    .spotlight-actions .btn {
+        min-height: 40px;
+        padding: 0.45rem 0.8rem;
+        font-size: 0.68rem;
     }
 
-    .pc-links .btn {
-        min-height: 34px;
-        padding: 0.36rem 0.6rem;
-        font-size: 0.62rem;
+    .cylinder-hint {
+        font-size: 0.58rem;
+        letter-spacing: 0.08em;
+        white-space: normal;
+        padding: 0 1rem;
     }
 }
